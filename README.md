@@ -14,6 +14,9 @@ Website daftar harga servis HP BERKAH CELL.
 - `design/mockup-v1/` — mockup yang disetujui sebagai acuan.
 - `tools/cek_data.py` — audit ekspor Price_List (hanya membaca).
 - `tools/buat_aset.js` — membuat gambar tautan (`og-cover.jpg`) dan ikon dari `design/sumber-aset/`.
+- `tools/buat_halaman_layanan.js` — membuat halaman layanan SEO (`site-live/ganti-lcd-batam.html` dan lainnya).
+- `tools/pencatat/` — Apps Script dan panduan untuk mencatat pencarian tanpa hasil dan klik WhatsApp ke Google Sheet.
+- `docs/PANDUAN-META-PIXEL.md` — cara membuat Meta Pixel dan token Cloudflare Web Analytics.
 - `tools/buat_motif.js` — membuat motif emboss latar (`motif-emboss-terang.svg`, `motif-emboss-gelap.svg`).
 - `tools/buat_video.js` — membuat video promosi 9:16 dari website, versi organik dan iklan (tanpa Bypass), beserta cover.
   - Alur `--alur cari` (default): browser → cari harga → WhatsApp + Lokasi.

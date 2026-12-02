@@ -156,6 +156,13 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
 - Semua uji pesan WhatsApp memakai "service" dan tetap LULUS.
 - **Belum diuji:** tampilan di HP sungguhan (dicek pemilik lewat preview).
 
+## Versi 3.7: halaman layanan (SEO) dan pengukuran (2 Des 2026)
+
+- **SEO, LULUS:** empat halaman layanan membalas 200 (server uji dan `wrangler dev`; `.html` dialihkan ke alamat bersih), h1, canonical, JSON-LD `Service`, tombol harga, WhatsApp, Maps, tanpa angka harga di HTML, tanpa gulir ke samping di 360 px. "Lihat harga semua tipe" menampilkan LCD 90, Baterai 25, Backdoor 10, Bypass 2 tipe (fixture). Form tanpa JavaScript membuka `/?q=iphone+11`. Footer dan sitemap menautkan keempatnya.
+- **LACAK, LULUS:** konfigurasi kosong (keadaan rilis) tidak membuat request pelacakan apa pun. Dengan konfigurasi uji: pencarian tanpa hasil dicatat sekali per kata dengan sumber `utm_source`; klik WhatsApp dicatat dengan konteks tipe tanpa isi pesan; Meta Pixel mengirim Contact; Cloudflare beacon dimuat; tanpa pelanggaran CSP. Layanan pihak ketiga diganti stub.
+- **A21** diperbaiki: menunggu kartu merek asli, bukan kerangka memuat.
+- **Belum diuji:** baris sungguhan di Sheet, Meta Test Events, dan pengindeksan Google (setelah aktivasi dan rilis).
+
 ## Temuan data (tanpa mengubah Sheet)
 
 Laporan lengkap ada di `tests/hasil/laporan-data-2026-10-06.txt` (`python3 tools/cek_data.py <ekspor.csv>`).

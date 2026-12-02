@@ -93,6 +93,8 @@ async function run() {
     await testStore();
     await testDomain();
     await testPolish();
+    await testSeo();
+    await testTracking();
   } finally {
     await browser.close(); srv.srv.close();
   }
@@ -285,8 +287,9 @@ async function testStates() {
   expect('A21', tn.includes('belum tercantum') && !tn.includes('belum berhasil dimuat'), 'Hasil kosong dibedakan dari kegagalan');
   await pn.context().close();
   const pr = await newPage({ data: (n) => (n === 1 ? 'abort' : 'ok') }); await pr.goto(base); await pr.waitForSelector('#retry');
-  await pr.click('#retry'); await pr.waitForSelector('.tile');
-  const rt = { tiles: (await pr.$$('.tile')).length, gagal: (await pr.textContent('main')).includes('belum berhasil'), url: pr.url() };
+  // Tunggu kartu merek asli (a.tile), bukan kerangka memuat (div.tile.skel) yang tampil sesaat setelah klik.
+  await pr.click('#retry'); await pr.waitForSelector('a.tile');
+  const rt = { tiles: (await pr.$$('a.tile')).length, gagal: (await pr.textContent('main')).includes('belum berhasil'), url: pr.url() };
   expect('A21', rt.tiles === 10 && !rt.gagal, '"Coba lagi" memuat ulang dan menampilkan katalog asli', rt);
   expect('A06', (await pr.$$('.tile')).length === 10, 'Pemulihan setelah gagal tanpa harga contoh');
   await pr.context().close();
@@ -954,6 +957,88 @@ async function testPolish() {
   await shot(p, 'poles-beranda-cari-390');
   await p.context().close();
   rec('POLES', 'LULUS', 'Tampilan premium dinilai lewat tangkapan layar emulasi Chromium; perlu dilihat pemilik di HP sungguhan.');
+}
+
+
+/* ---------- SEO: halaman layanan statis (Versi 3.7, Des 2026) ---------- */
+async function testSeo() {
+  const pages = [['ganti-lcd-batam', 'Ganti LCD HP di Batam', 'lcd'], ['ganti-baterai-batam', 'Ganti Baterai HP di Batam', 'baterai'],
+    ['ganti-backdoor-iphone-batam', 'Ganti Backdoor iPhone di Batam', 'backdoor'], ['bypass-icloud-iphone-batam', 'Bypass iCloud iPhone di Batam', 'bypass']];
+  for (const [slug, title, q] of pages) {
+    const p = await newPage({ viewport: { width: 360, height: 740 } });
+    const errs = []; p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    const r = await p.goto(base + slug);
+    const v = await p.evaluate(() => ({ h1: document.querySelector('h1').textContent, canon: document.querySelector('link[rel=canonical]').href,
+      ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@type']; } catch (e) { return null; } })(),
+      all: document.querySelector('.acts .btn-pri').getAttribute('href'), wa: document.querySelector('.acts .btn-ghost').getAttribute('href'),
+      maps: !!document.querySelector('a[href="https://maps.app.goo.gl/9f942hFJcCKjUKnj9"]'), text: document.body.innerText, wide: document.documentElement.scrollWidth > innerWidth }));
+    expect('SEO', r.ok() && v.h1 === title && v.canon === 'https://berkahcellbatam.com/' + slug && v.ld === 'Service' && v.all === '/?q=' + q
+      && /^https:\/\/wa\.me\/6289625050525\?text=Halo%20BERKAH%20CELL/.test(v.wa) && v.maps && !/servis|Rp ?\d/i.test(v.text) && !v.wide && errs.length === 0,
+    `/${slug}: "${title}", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping`, { ...v, text: undefined, errs });
+    // Tombol "Lihat harga semua tipe" membuka hasil layanan di beranda
+    await p.click('.acts .btn-pri'); await p.waitForSelector('.list .li');
+    const n = await p.$$eval('.list .li', (l) => l.length);
+    expect('SEO', n > 0, `/${slug}: "Lihat harga semua tipe" menampilkan ${n} tipe`, n);
+    await p.context().close();
+  }
+  // Form tanpa JavaScript: /ganti-lcd-batam → ketik "iphone 11" → beranda dengan hasilnya
+  const f = await newPage(); await f.goto(base + 'ganti-lcd-batam');
+  await f.fill('#q', 'iphone 11'); await f.click('.svc-go'); await f.waitForSelector('.list .li');
+  const ff = await f.evaluate(() => ({ url: location.search, first: document.querySelector('.list .li .t').textContent }));
+  await shot(f, 'seo-form-hasil'); await f.context().close();
+  expect('SEO', ff.url === '?q=iphone+11' && ff.first === 'iPhone 11', 'Kolom "Ketik tipe HP" di halaman layanan membuka hasil pencarian di beranda', ff);
+  const s = await newPage({ viewport: { width: 360, height: 740 } }); await s.goto(base + 'ganti-backdoor-iphone-batam'); await shot(s, 'seo-backdoor-360', true); await s.context().close();
+  const h = await newPage(); await h.goto(base); await ready(h);
+  const links = await h.$$eval('.ftr .svc-links a', (as) => as.map((a) => a.getAttribute('href')));
+  await h.context().close();
+  const sm = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'sitemap.xml'), 'utf8');
+  expect('SEO', JSON.stringify(links) === JSON.stringify(pages.map((x) => '/' + x[0])) && pages.every((x) => sm.includes('<loc>https://berkahcellbatam.com/' + x[0] + '</loc>')),
+    'Footer beranda menautkan 4 halaman layanan, dan sitemap memuat keempatnya', links);
+  rec('SEO', 'LULUS', 'Dinilai di server uji dan emulasi Chromium; pengindeksan Google dicek pemilik lewat Search Console setelah rilis.');
+}
+
+/* ---------- LACAK: pencatat Sheet, Meta Pixel, Cloudflare Web Analytics (Versi 3.7) ---------- */
+async function testTracking() {
+  const ext = (u) => /script\.google\.com|facebook\.(net|com)|cloudflareinsights/.test(u);
+  // Konfigurasi kosong (keadaan rilis): tidak ada request pelacakan sama sekali
+  const p = await newPage();
+  await p.goto(base); await ready(p);
+  await p.fill('#q', 'zzzz99'); await sleep(1900);
+  await p.goto(base + '?merek=iphone&tipe=11'); await ready(p);
+  await p.click('.var:has-text("Incel")'); await p.click('.cta a.btn-pri');
+  await sleep(400);
+  expect('LACAK', !p.__requests.some(ext) && !(await p.evaluate(() => 'fbq' in window)), 'Konfigurasi kosong: tidak ada request ke Google Apps Script, Meta, atau Cloudflare Insights', p.__requests.filter(ext));
+  await p.context().close();
+  // Konfigurasi diisi (seperti setelah aktivasi): app.js dimodifikasi lewat route
+  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'app.js'), 'utf8');
+  const on = src.replace("LOG_URL: '',", "LOG_URL: 'https://script.google.com/macros/s/UJI/exec',")
+    .replace("META_PIXEL_ID: '',", "META_PIXEL_ID: '123456789012345',").replace("CF_BEACON_TOKEN: '',", "CF_BEACON_TOKEN: 'tokenuji',");
+  expect('LACAK', (on.match(/UJI|123456789012345|tokenuji/g) || []).length === 3, 'Fixture konfigurasi aktif berhasil dibuat');
+  const q = await newPage();
+  const csp = []; q.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
+  const beacons = [];
+  await q.route('**/app.js*', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: on }));
+  await q.route('https://script.google.com/**', (r) => { beacons.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ status: 200, body: 'ok' }); });
+  await q.route('https://connect.facebook.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.__fbLoaded = true;' }));
+  await q.route('https://static.cloudflareinsights.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.__cfLoaded = true;' }));
+  await q.goto(base + '?utm_source=instagram'); await ready(q);
+  await q.evaluate(() => { window.__fbCalls = []; const f = window.fbq; window.fbq = function () { window.__fbCalls.push([...arguments]); return f.apply(this, arguments); }; });
+  await q.fill('#q', 'zz'); await sleep(200); await q.fill('#q', 'zzzz99'); await sleep(1900);
+  await q.fill('#q', ''); await q.fill('#q', 'zzzz99'); await sleep(1900); // kata sama: tidak dicatat dua kali
+  await q.fill('#q', 'iphone 11'); await sleep(1900);
+  await q.goto(base + '?merek=iphone&tipe=11&utm_source=instagram'); await ready(q);
+  await q.evaluate(() => { window.__fbCalls = []; const f = window.fbq; window.fbq = function () { window.__fbCalls.push([...arguments]); return f.apply(this, arguments); }; });
+  await q.click('.var:has-text("Incel")'); await q.click('.cta a.btn-pri'); await sleep(500);
+  const st = await q.evaluate(() => ({ fb: !!window.__fbLoaded, cf: !!window.__cfLoaded, calls: window.__fbCalls.map((c) => c.slice(0, 2).join(':')) }));
+  const kosong = beacons.filter((b) => b.jenis === 'cari_kosong'); const wa = beacons.filter((b) => b.jenis === 'klik_wa');
+  expect('LACAK', kosong.length === 1 && kosong[0].kata === 'zzzz99' && kosong[0].sumber === 'instagram',
+    'Pencarian tanpa hasil dicatat sekali ("zzzz99", sumber instagram); kata pendek dan pencarian yang ada hasilnya tidak dicatat', kosong);
+  expect('LACAK', wa.length === 1 && wa[0].konteks === 'iphone 11' && !('text' in wa[0]) && Object.keys(wa[0]).sort().join() === 'halaman,jenis,konteks,sumber',
+    'Klik WhatsApp dicatat dengan konteks tipe, tanpa isi pesan atau data pribadi', wa);
+  expect('LACAK', st.fb && st.cf && st.calls.includes('track:Contact'), 'Meta Pixel dan Cloudflare Web Analytics dimuat; klik WhatsApp mengirim event Contact', st);
+  expect('LACAK', csp.length === 0 && q.__errors.length === 0, 'Tanpa pelanggaran CSP dan tanpa error JS saat pelacakan aktif', { csp, errors: q.__errors });
+  await q.context().close();
+  rec('LACAK', 'LULUS', 'Layanan pihak ketiga diganti stub di uji; data sungguhan di Sheet dan Meta Test Events dicek pemilik setelah aktivasi.');
 }
 
 run().catch((e) => { console.error(e); process.exitCode = 2; });

@@ -1,4 +1,4 @@
-/* BERKAH CELL — Daftar Harga Service HP · Versi 3.6
+/* BERKAH CELL — Daftar Harga Service HP · Versi 3.7
  * Acuan: PRD v0.5, docs/RENCANA-TEKNIS.md.
  * Aturan keamanan: teks dari Sheet SELALU dimasukkan sebagai teks (textContent /
  * createTextNode). Tidak ada innerHTML berisi data dan tidak ada atribut onclick.
@@ -33,6 +33,11 @@
     // Keahlian andalan menurut pemilik (8 Okt 2026). Badge di beranda hanya tampil jika
     // ada tipe yang punya layanan ini di daftar harga.
     SPECIALTY: { label: 'Bypass iCloud iPhone', q: 'bypass' },
+    // Pengukuran (Des 2026). Kosong = mati. Diisi hanya setelah pemilik mengirim ID/URL dan
+    // menyetujui teks privasi yang menyebut ketiganya.
+    LOG_URL: '',          // URL aplikasi web Apps Script (tools/pencatat), mencatat ke Sheet "Pencarian Website"
+    META_PIXEL_ID: '',    // Pixel ID dari Meta Events Manager
+    CF_BEACON_TOKEN: '',  // token Cloudflare Web Analytics
   };
 
   // Nama tampilan merek, sama dengan daftar bot Telegram (Price List Manager).
@@ -109,6 +114,54 @@
   function waLink(text, label, cls, extra) {
     return h('a', Object.assign({ class: cls, href: waUrl(text), target: '_blank', rel: 'noopener' }, extra || {}),
       cls === 'btn-pri' || cls === 'btn-ghost' ? waIcon() : null, label);
+  }
+
+  /* ================= Pengukuran ================= */
+  // Tanpa data pribadi: hanya jenis kejadian, kata yang dicari, tipe/merek yang dilihat, sumber
+  // kunjungan, dan halaman. Semua fungsi diam saja selama konfigurasinya kosong.
+  const visitSource = (() => {
+    try {
+      const u = new URLSearchParams(location.search).get('utm_source');
+      if (u) return u.slice(0, 40);
+      return document.referrer ? new URL(document.referrer).hostname : 'langsung';
+    } catch (e) { return ''; }
+  })();
+  function logEvent(jenis, data) {
+    if (!CONFIG.LOG_URL || !navigator.sendBeacon) return;
+    try {
+      navigator.sendBeacon(CONFIG.LOG_URL, JSON.stringify(Object.assign({ jenis, sumber: visitSource, halaman: location.pathname + location.search }, data)));
+    } catch (e) { /* pencatatan tidak boleh mengganggu website */ }
+  }
+  function pixel(...args) {
+    if (!CONFIG.META_PIXEL_ID || !window.fbq) return;
+    try { window.fbq(...args); } catch (e) { /* sama */ }
+  }
+  function startTracking() {
+    if (CONFIG.META_PIXEL_ID && !window.fbq) {
+      // Kode dasar Meta Pixel, ditulis di sini karena CSP tidak mengizinkan skrip inline.
+      const q = function () { if (q.callMethod) q.callMethod.apply(q, arguments); else q.queue.push(arguments); };
+      Object.assign(q, { push: q, loaded: true, version: '2.0', queue: [] });
+      window.fbq = q; window._fbq = q;
+      document.head.append(h('script', { async: true, src: 'https://connect.facebook.net/en_US/fbevents.js' }));
+      window.fbq('init', CONFIG.META_PIXEL_ID);
+    }
+    if (CONFIG.CF_BEACON_TOKEN) {
+      document.head.append(h('script', { defer: true, src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': JSON.stringify({ token: CONFIG.CF_BEACON_TOKEN }) }));
+    }
+  }
+  let trackedHref = '';
+  function trackPageView() {
+    if (location.href === trackedHref) return;
+    trackedHref = location.href;
+    pixel('track', 'PageView');
+  }
+  // Konteks klik WhatsApp: tipe/merek yang sedang dilihat atau kata yang dicari.
+  function waContext() {
+    const r = readRoute();
+    if (r.name === 'detail') return r.brand + ' ' + r.model;
+    if (r.name === 'brand') return r.brand;
+    if (r.name === 'home' && r.q) return 'cari: ' + r.q;
+    return r.name;
   }
 
   /* ================= Data ================= */
@@ -334,6 +387,8 @@
   }
 
   document.addEventListener('click', (e) => {
+    const wa = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+    if (wa) { logEvent('klik_wa', { konteks: waContext() }); pixel('track', 'Contact'); return; }
     const a = e.target.closest && e.target.closest('a[data-nav]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -382,6 +437,7 @@
     if (S.status === 'error') return renderError();
     if (S.status === 'empty') return renderEmpty();
     const r = readRoute();
+    trackPageView();
     if (r.name === 'help') return renderHelp();
     if (r.name === 'brand') return renderBrand(r);
     if (r.name === 'detail') return renderDetail(r);
@@ -565,6 +621,7 @@
       icon('chev', 20)));
   }
 
+  const searchLogged = new Set();
   function renderHome(r) {
     const { hero, input, clearBtn } = heroBlock({});
     const status = h('p', { class: 'meta-line', id: 'q-status', role: 'status' });
@@ -572,12 +629,28 @@
     setView('', hero, h('div', { class: 'wrap' }, status), body);
     status.hidden = true;
 
+    // Setelah pelanggan berhenti mengetik 1,5 detik: Search ke Pixel, dan kata tanpa hasil
+    // dicatat ke Sheet (sekali per kata per kunjungan) sebagai daftar harga yang perlu ditambah.
+    let settleTimer = 0;
+    cleanupFns.push(() => clearTimeout(settleTimer));
+    function settle(n, found) {
+      clearTimeout(settleTimer);
+      if (compact(lower(n)).length < 3) return;
+      settleTimer = setTimeout(() => {
+        const key = lower(n);
+        if (searchLogged.has(key)) return;
+        searchLogged.add(key);
+        pixel('track', 'Search', { search_string: n });
+        if (!found) logEvent('cari_kosong', { kata: n });
+      }, 1500);
+    }
     function update(q) {
       const n = clean(q);
       document.body.classList.toggle('searching', !!n);
       clearBtn.hidden = !q;
       body.textContent = '';
       if (!n) {
+        clearTimeout(settleTimer);
         status.hidden = true; status.textContent = '';
         appendAll(body, brandGrid(), stepsBlock(), helpCard('Tipe HP kamu belum ada?', 'Daftar harga terus dilengkapi. Tanyakan langsung ke kami.',
           'Tanya service via WhatsApp', () => openPanel({ kind: 'general' })), storeBlock());
@@ -589,6 +662,7 @@
           .sort((a, b) => collator.compare(a.m.brand.name, b.m.brand.name) || byModel(a.m, b.m));
       }
       status.hidden = false;
+      settle(n, res.length > 0);
       if (!res.length) {
         status.textContent = 'Tidak ada tipe yang cocok dengan “' + n + '”.';
         status.classList.add('vh');
@@ -731,6 +805,7 @@
     const m = findModel(r);
     if (!m) return renderNotListed(r.brand + ' ' + r.model, r.brand);
     const b = m.brand;
+    pixel('track', 'ViewContent', { content_name: m.fullName, content_category: b.name });
     const gantiBtn = (cls) => h('button', { type: 'button', class: cls, onclick: () => navigate(brandHref(b), { ganti: m.key }) }, icon('swap', 16), cls.includes('sm') ? 'Ganti tipe' : 'Ganti tipe HP');
     const h1 = h('h1', { text: m.fullName });
     const shareNote = h('div', { class: 'share-note', role: 'status' });
@@ -1066,5 +1141,6 @@
   }
   // Status "Buka sekarang" diperbarui tiap menit selama halaman terbuka.
   setInterval(refreshOpenStatus, 60000);
+  startTracking();
   loadData();
 })();

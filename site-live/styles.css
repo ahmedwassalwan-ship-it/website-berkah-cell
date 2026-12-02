@@ -1,4 +1,4 @@
-/* BERKAH CELL — Daftar Harga Service HP · Versi 3.6
+/* BERKAH CELL — Daftar Harga Service HP · Versi 3.7
    Arah desain: Katalog Bertingkat (PRD bagian 5), polesan premium navy & emas.
    Font: Plus Jakarta Sans (OFL, assets/fonts/OFL-plus-jakarta-sans.txt), disimpan di situs sendiri. */
 @font-face{
@@ -258,6 +258,19 @@ body.searching .hero .searchbox{margin-top:8px}
 .ftr .legal-links a{font-size:12.5px;font-weight:600;color:#C3CEDF;text-decoration-color:rgba(195,206,223,.45)}
 .ftr .legal-links a[aria-current="page"]{color:var(--gold-on-navy)}
 .ftr-mini{padding:14px 0}
+/* Halaman layanan (SEO): dibuat tools/buat_halaman_layanan.js */
+.svc-page .svc-eb{margin:0;font-size:11.5px;font-weight:800;letter-spacing:1.8px;color:var(--gold-text);text-transform:uppercase}
+.svc-page .legal-doc h1{margin-top:4px}
+.svc-page .legal-doc h2{margin-top:22px}
+.svc-page .svc-search{margin-top:16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.svc-page .svc-search:focus-within{box-shadow:0 0 0 3px var(--gold)}
+.svc-go{flex:none;min-height:44px;padding:0 16px;border-radius:12px;background:var(--navy-900);color:#fff;font-weight:700;font-size:15px}
+.svc-page .acts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.svc-page .legal-doc .btn-pri{color:#fff;text-decoration:none;text-align:center;padding:0 18px}
+.svc-page .legal-doc .btn-ghost{color:var(--ink)}
+.ftr .svc-links{margin-bottom:2px}
+.ftr .svc-links a{font-size:12.5px;font-weight:700}
+.ftr .svc-links a[aria-current="page"]{color:#fff}
 
 /* ===== Help page ===== */
 .help h2{font-size:16px;font-weight:800;margin-top:4px}

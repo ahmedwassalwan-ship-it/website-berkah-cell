@@ -48,7 +48,7 @@
       "✓ Saringan di halaman merek juga menerima \"vivoy91\"",
       "✓ Saringan di halaman iPhone menerima nama layanan \"bypass\"",
       "✓ Saringan di halaman Samsung menerima \"galaxy a10\"",
-      "✓ Hasil pencarian muncul dalam 16 ms (target < 300 ms, emulasi desktop)"
+      "✓ Hasil pencarian muncul dalam 11 ms (target < 300 ms, emulasi desktop)"
     ]
   },
   "A03": {
@@ -373,6 +373,34 @@
       "✓ robots.txt dan sitemap.xml mengarah ke domain resmi",
       "✓ Header keamanan disiapkan di _headers",
       "✓ Tampilan premium dinilai lewat tangkapan layar emulasi Chromium; perlu dilihat pemilik di HP sungguhan."
+    ]
+  },
+  "SEO": {
+    "status": "LULUS",
+    "notes": [
+      "✓ /ganti-lcd-batam: \"Ganti LCD HP di Batam\", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping",
+      "✓ /ganti-lcd-batam: \"Lihat harga semua tipe\" menampilkan 90 tipe",
+      "✓ /ganti-baterai-batam: \"Ganti Baterai HP di Batam\", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping",
+      "✓ /ganti-baterai-batam: \"Lihat harga semua tipe\" menampilkan 25 tipe",
+      "✓ /ganti-backdoor-iphone-batam: \"Ganti Backdoor iPhone di Batam\", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping",
+      "✓ /ganti-backdoor-iphone-batam: \"Lihat harga semua tipe\" menampilkan 10 tipe",
+      "✓ /bypass-icloud-iphone-batam: \"Bypass iCloud iPhone di Batam\", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping",
+      "✓ /bypass-icloud-iphone-batam: \"Lihat harga semua tipe\" menampilkan 2 tipe",
+      "✓ Kolom \"Ketik tipe HP\" di halaman layanan membuka hasil pencarian di beranda",
+      "✓ Footer beranda menautkan 4 halaman layanan, dan sitemap memuat keempatnya",
+      "✓ Dinilai di server uji dan emulasi Chromium; pengindeksan Google dicek pemilik lewat Search Console setelah rilis."
+    ]
+  },
+  "LACAK": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Konfigurasi kosong: tidak ada request ke Google Apps Script, Meta, atau Cloudflare Insights",
+      "✓ Fixture konfigurasi aktif berhasil dibuat",
+      "✓ Pencarian tanpa hasil dicatat sekali (\"zzzz99\", sumber instagram); kata pendek dan pencarian yang ada hasilnya tidak dicatat",
+      "✓ Klik WhatsApp dicatat dengan konteks tipe, tanpa isi pesan atau data pribadi",
+      "✓ Meta Pixel dan Cloudflare Web Analytics dimuat; klik WhatsApp mengirim event Contact",
+      "✓ Tanpa pelanggaran CSP dan tanpa error JS saat pelacakan aktif",
+      "✓ Layanan pihak ketiga diganti stub di uji; data sungguhan di Sheet dan Meta Test Events dicek pemilik setelah aktivasi."
     ]
   },
   "A11": {

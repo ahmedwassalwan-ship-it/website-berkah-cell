@@ -1,10 +1,10 @@
 # PRD Website Daftar Harga Servis BERKAH CELL
 
-Versi 0.9 · 26 November 2026 · Bahasa Indonesia
+Versi 0.10 · 2 Desember 2026 · Bahasa Indonesia
 
 **Status:** Tujuh pengembangan navigasi dan bantuan katalog beserta seluruh aturan pendukungnya telah disetujui pemilik pada 5 Oktober 2026. Pada 6 Oktober 2026 pemilik menyetujui arah desain Katalog Bertingkat, menyetujui mockup revisi sebagai acuan implementasi preview, serta menetapkan aturan harga, garansi, arti “Jasa”, nomor WhatsApp, dan normalisasi merek (bagian 9). Setelah meninjau preview, pemilik menyetujui paket peningkatan profesional: tautan berbagi, tampilan tautan saat dibagikan, ikon, dan informasi toko (bagian 9). Desain final website, keputusan operasional yang masih terbuka, dan kesiapan publikasi belum ditetapkan.
 
-**Berkas acuan:** PRD.md. Versi 0.9 menggantikan versi 0.8 sebagai dokumen kebutuhan terbaru. Persetujuan kebutuhan tercatat pada bagian 9; status implementasi dan hasil pengujian dicatat terpisah.
+**Berkas acuan:** PRD.md. Versi 0.10 menggantikan versi 0.9 sebagai dokumen kebutuhan terbaru. Persetujuan kebutuhan tercatat pada bagian 9; status implementasi dan hasil pengujian dicatat terpisah.
 
 **Pemilik produk:** Pemilik BERKAH CELL. **Pengguna dokumen:** Pemilik, desainer, developer, serta AI yang membantu pengembangan berikutnya.
 
@@ -129,6 +129,8 @@ P0 adalah kebutuhan wajib untuk rilis pertama. P1 adalah peningkatan yang dikerj
 | F18 | P0 | Tautan website yang dibagikan di WhatsApp atau media sosial menampilkan judul, deskripsi, dan gambar BERKAH CELL. Website memiliki ikon untuk layar utama HP. Tidak ada penyimpanan harga offline. |
 | F19 | P0 | Informasi toko berupa alamat, jam buka, dan tautan Google Maps tampil di website serta tersedia sebagai data lokal untuk mesin pencari. Status “Buka sekarang” atau “Tutup” dihitung dari jam buka pemilik dalam WIB. Setelah pelanggan memilih layanan, bar tombol bawah menampilkan “Tanya via WhatsApp” dan “Lokasi” (Google Maps) berdampingan. Beranda memuat tiga langkah servis yang hanya berisi fakta: cek harga, tanya lewat WhatsApp, bawa HP ke toko dengan pemeriksaan gratis. Isinya hanya dari data yang diberikan pemilik; bagian ini tidak tampil sebelum datanya tersedia. |
 | F20 | P0 | Halaman statis /privacy (Kebijakan Privasi) dan /terms (Syarat Layanan) dalam bahasa Indonesia dan English untuk pendaftaran aplikasi TikTok. Isinya persis dari draft pemilik 29 Oktober 2026 dengan email bc@berkahcellbatam.com; klausul tidak ditambah atau diubah tanpa persetujuan pemilik. Link kecil ke kedua halaman ada di footer beranda, halaman 404, dan kedua halaman itu. |
+| F21 | P1 | Halaman layanan statis untuk pencarian Google: /ganti-lcd-batam, /ganti-baterai-batam, /ganti-backdoor-iphone-batam, /bypass-icloud-iphone-batam. Isinya hanya fakta yang sudah diputuskan pemilik (cara cek harga per tipe, tiga ketentuan, alamat, jam buka, Maps, WhatsApp), tanpa angka harga di halaman. Kolom cari dan tombol "Lihat harga semua tipe" membuka hasil di beranda. Ditautkan dari footer dan sitemap. |
+| F22 | P1 | Pengukuran: kata pencarian tanpa hasil dan klik WhatsApp dicatat ke Google Sheet milik pemilik lewat Apps Script; Cloudflare Web Analytics; Meta Pixel (PageView, Search, ViewContent, Contact). Tanpa data pribadi dan tanpa isi pesan. Kode terpasang dalam keadaan mati dan baru dinyalakan setelah pemilik mengirim URL/ID/token dan menyetujui teks privasi. |
 
 ### Pesan bantuan dan konteks WhatsApp
 
@@ -427,6 +429,7 @@ Keputusan berikut tidak menghalangi penyimpanan PRD. Isilah sebelum bagian yang 
 - **Versi 0.7, 9 Oktober 2026:** atas permintaan pemilik, F19 dan A24 menambah tombol “Lokasi” di samping “Tanya via WhatsApp” setelah layanan dipilih, supaya pelanggan bisa langsung chat atau datang ke toko. Website menjadi Versi 3.4. Prioritas P0/P1 tidak berubah.
 - **Versi 0.8, 29 Oktober 2026:** atas permintaan pemilik, F20 menambah halaman Kebijakan Privasi dan Syarat Layanan dari draft pemilik untuk aplikasi TikTok. Website menjadi Versi 3.5. Prioritas lain tidak berubah.
 - **Versi 0.9, 26 November 2026:** atas permintaan pemilik, kata "servis" diganti "service" di semua teks website termasuk pesan WhatsApp otomatis, dan judul beranda menjadi "Service iPhone & Android di Batam". Percobaan desain hero lain (3D, meja service, latar) dibatalkan pemilik. Website menjadi Versi 3.6. Prioritas tidak berubah.
+- **Versi 0.10, 2 Desember 2026:** pemilik memilih halaman SEO layanan (F21) dan pengukuran (F22: pencatat pencarian ke Sheet, Cloudflare Web Analytics, Meta Pixel). Pengukuran mati sampai ID dikirim dan teks privasi disetujui. Website menjadi Versi 3.7.
 
 Persetujuan seluruh baseline dapat menghasilkan versi 1.0. Koreksi atau perluasan terbatas menaikkan versi minor; perubahan besar pada cakupan atau aturan bisnis memerlukan versi mayor dan penjelasan dampak.
 
@@ -442,7 +445,7 @@ Simpan PRD bersama bukti desain dan kode agar pekerjaan dapat dilanjutkan tanpa 
 
 Simpan berkas ini sebagai docs/PRD.md di repository website. Jika repository belum memakai folder dokumentasi, PRD.md pada root juga dapat dipilih. Tentukan satu lokasi sebagai acuan utama dan tautkan dari README proyek. Markdown adalah sumber yang diedit; HTML merupakan salinan baca yang diperbarui dari sumber yang sama.
 
-Gunakan riwayat commit untuk melacak perubahan. Contoh pesan commit: docs: approve navigation and catalog assistance requirements v0.2. Versi sebelumnya dapat disimpan sebagai arsip; developer dan AI memakai versi 0.9 sebagai acuan terbaru. Penyimpanan di GitHub tidak menandai website sebagai sudah dipublikasikan atau fitur sebagai sudah diuji.
+Gunakan riwayat commit untuk melacak perubahan. Contoh pesan commit: docs: approve navigation and catalog assistance requirements v0.2. Versi sebelumnya dapat disimpan sebagai arsip; developer dan AI memakai versi 0.10 sebagai acuan terbaru. Penyimpanan di GitHub tidak menandai website sebagai sudah dipublikasikan atau fitur sebagai sudah diuji.
 
 ### Susunan folder yang disarankan
 

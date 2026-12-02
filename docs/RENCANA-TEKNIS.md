@@ -193,6 +193,11 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.4, mockup revisi `bf9b25c` (`design/moc
 - Cloudflare assets (`html_handling` bawaan) melayani `/privacy` dari `privacy.html`; `tests/server.js` meniru aturan ini.
 - Isi dari draft pemilik; perubahan klausul hanya atas persetujuan pemilik.
 
+## Halaman layanan dan pengukuran (Versi 3.7)
+- Halaman layanan dibuat `tools/buat_halaman_layanan.js` (jangan edit HTML-nya langsung). CSP `script-src 'none'`, `form-action 'self'`; form GET ke `/` memakai parameter `q` yang sudah dibaca `readRoute()`.
+- Pengukuran di `app.js` (bagian "Pengukuran"): `CONFIG.LOG_URL`, `META_PIXEL_ID`, `CF_BEACON_TOKEN`; kosong = mati. `logEvent()` memakai `navigator.sendBeacon` (text/plain) ke Apps Script `tools/pencatat/Code.gs`. Kode dasar Pixel ditulis di `startTracking()` karena CSP tidak mengizinkan skrip inline. CSP `index.html` sudah mengizinkan connect.facebook.net, www.facebook.com, static.cloudflareinsights.com, cloudflareinsights.com.
+- Teks privasi tambahan masih draf: `docs/DRAF-PRIVASI-WEBSITE.md`.
+
 ## Data
 
 - **Sumber:** file publik "Berkah Cell - Harga Publik (website)", ekspor CSV gviz. Tidak ada Harga_Modal.
