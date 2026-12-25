@@ -1,10 +1,10 @@
 # PRD Website Daftar Harga Servis BERKAH CELL
 
-Versi 0.10 · 2 Desember 2026 · Bahasa Indonesia
+Versi 0.11 · 25 Desember 2026 · Bahasa Indonesia
 
 **Status:** Tujuh pengembangan navigasi dan bantuan katalog beserta seluruh aturan pendukungnya telah disetujui pemilik pada 5 Oktober 2026. Pada 6 Oktober 2026 pemilik menyetujui arah desain Katalog Bertingkat, menyetujui mockup revisi sebagai acuan implementasi preview, serta menetapkan aturan harga, garansi, arti “Jasa”, nomor WhatsApp, dan normalisasi merek (bagian 9). Setelah meninjau preview, pemilik menyetujui paket peningkatan profesional: tautan berbagi, tampilan tautan saat dibagikan, ikon, dan informasi toko (bagian 9). Desain final website, keputusan operasional yang masih terbuka, dan kesiapan publikasi belum ditetapkan.
 
-**Berkas acuan:** PRD.md. Versi 0.10 menggantikan versi 0.9 sebagai dokumen kebutuhan terbaru. Persetujuan kebutuhan tercatat pada bagian 9; status implementasi dan hasil pengujian dicatat terpisah.
+**Berkas acuan:** PRD.md. Versi 0.11 menggantikan versi 0.10 sebagai dokumen kebutuhan terbaru. Persetujuan kebutuhan tercatat pada bagian 9; status implementasi dan hasil pengujian dicatat terpisah.
 
 **Pemilik produk:** Pemilik BERKAH CELL. **Pengguna dokumen:** Pemilik, desainer, developer, serta AI yang membantu pengembangan berikutnya.
 
@@ -131,6 +131,7 @@ P0 adalah kebutuhan wajib untuk rilis pertama. P1 adalah peningkatan yang dikerj
 | F20 | P0 | Halaman statis /privacy (Kebijakan Privasi) dan /terms (Syarat Layanan) dalam bahasa Indonesia dan English untuk pendaftaran aplikasi TikTok. Isinya persis dari draft pemilik 29 Oktober 2026 dengan email bc@berkahcellbatam.com; klausul tidak ditambah atau diubah tanpa persetujuan pemilik. Link kecil ke kedua halaman ada di footer beranda, halaman 404, dan kedua halaman itu. |
 | F21 | P1 | Halaman layanan statis untuk pencarian Google: /ganti-lcd-batam, /ganti-baterai-batam, /ganti-backdoor-iphone-batam, /bypass-icloud-iphone-batam. Isinya hanya fakta yang sudah diputuskan pemilik (cara cek harga per tipe, tiga ketentuan, alamat, jam buka, Maps, WhatsApp), tanpa angka harga di halaman. Kolom cari dan tombol "Lihat harga semua tipe" membuka hasil di beranda. Ditautkan dari footer dan sitemap. |
 | F22 | P1 | Pengukuran: kata pencarian tanpa hasil dan klik WhatsApp dicatat ke Google Sheet milik pemilik lewat Apps Script; Cloudflare Web Analytics; Meta Pixel (PageView, Search, ViewContent, Contact). Tanpa data pribadi dan tanpa isi pesan. Kode terpasang dalam keadaan mati dan baru dinyalakan setelah pemilik mengirim URL/ID/token dan menyetujui teks privasi. |
+| F23 | P1 | Kartu layanan menampilkan jumlah HP yang sudah dikerjakan untuk tipe dan layanan itu, mis. "34 HP sudah ganti LCD di sini". Angka berasal dari catatan service toko berstatus Diambil, hanya tampil bila minimal 3, dan tidak boleh dikarang. Data publiknya hanya tipe, layanan, dan jumlah. Lihat docs/PANDUAN-JUMLAH-SERVICE.md. |
 
 ### Pesan bantuan dan konteks WhatsApp
 
@@ -401,7 +402,7 @@ Keputusan berikut tidak menghalangi penyimpanan PRD. Isilah sebelum bagian yang 
 | D02 | Biaya jasa, pemeriksaan, pajak, dan biaya tambahan | Sebagian diputuskan 6 Okt 2026: harga termasuk jasa pemasangan, pemeriksaan tidak dikenakan biaya. Pajak dan biaya tambahan lain masih terbuka |
 | D03 | Garansi serta arti nilai “Tidak Ada” dan “Jasa” | Sebagian diputuskan 6 Okt 2026: garansi mengikuti data, “Tidak Ada” berarti tanpa garansi, arti “Jasa” ditetapkan. Syarat garansi lengkap dan pemakaian “Jasa” atau “Tidak Ada” yang tidak konsisten pada kolom Kualitas masih perlu konfirmasi |
 | D04 | Nomor toko dan owner | Diputuskan 6 Okt 2026: satu nomor 089625050525 untuk servis dan komplain |
-| D05 | Pemetaan merek dan model serta penanganan salah ketik | Merek diputuskan 6 Okt 2026 (Xiomi → Xiaomi; Redmi dan Poco terpisah). Model yang berpotensi ganda, termasuk lintas Xiaomi, Redmi, dan Poco, menunggu pemeriksaan pemilik |
+| D05 | Pemetaan merek dan model serta penanganan salah ketik | Merek diputuskan 6 Okt 2026 (Xiomi → Xiaomi; Redmi dan Poco terpisah). Diputuskan 25 Des 2026: tipe Xiaomi yang namanya diawali Redmi atau Poco digabung ke merek itu (kasus Redmi Note 9). Tipe mirip seperti Redmi Note 11 dan Note 11 4G, Poco M4 Pro dan M4 Pro 4G, serta Oppo A57 dan A57 2022 4G tetap terpisah sampai pemilik memastikan |
 | D06 | Siapa pengelola Sheet, sumber publik yang aman, dan aturan pembaruan harga | Alur kerja perlu didokumentasikan |
 | D07 | Lokasi kode produksi, cara deploy, cadangan, dan prosedur pemulihan | Belum terdokumentasi di paket ini |
 | D08 | Domain sendiri untuk website | Diputuskan 7 Okt 2026: berkahcellbatam.com (Hostinger, 3 tahun sampai 7 Okt 2029, perpanjangan otomatis), nameserver di Cloudflare. Dipercepat karena workers.dev diblokir sebagian ISP di Indonesia. www dialihkan ke domain utama; workers.dev tetap sebagai cadangan |
@@ -430,6 +431,7 @@ Keputusan berikut tidak menghalangi penyimpanan PRD. Isilah sebelum bagian yang 
 - **Versi 0.8, 29 Oktober 2026:** atas permintaan pemilik, F20 menambah halaman Kebijakan Privasi dan Syarat Layanan dari draft pemilik untuk aplikasi TikTok. Website menjadi Versi 3.5. Prioritas lain tidak berubah.
 - **Versi 0.9, 26 November 2026:** atas permintaan pemilik, kata "servis" diganti "service" di semua teks website termasuk pesan WhatsApp otomatis, dan judul beranda menjadi "Service iPhone & Android di Batam". Percobaan desain hero lain (3D, meja service, latar) dibatalkan pemilik. Website menjadi Versi 3.6. Prioritas tidak berubah.
 - **Versi 0.10, 2 Desember 2026:** pemilik memilih halaman SEO layanan (F21) dan pengukuran (F22: pencatat pencarian ke Sheet, Cloudflare Web Analytics, Meta Pixel). Pengukuran mati sampai ID dikirim dan teks privasi disetujui. Website menjadi Versi 3.7.
+- **Versi 0.11, 25 Desember 2026:** setelah audit penuh, pemilik menyetujui Paket 1 (pencarian bahasa sehari-hari dan salah ketik, harga LCD di baris hasil, status tutup yang terbaca, halaman tidak melompat, pelacakan tertutup rapat), perapihan data tampil (Redmi Note 9, ejaan Baterai dan Fleksibel), dan F23 (jumlah HP yang sudah dikerjakan). Paket 3 (foto, ulasan, jadwal libur) tidak dikerjakan. Website menjadi Versi 3.8.
 
 Persetujuan seluruh baseline dapat menghasilkan versi 1.0. Koreksi atau perluasan terbatas menaikkan versi minor; perubahan besar pada cakupan atau aturan bisnis memerlukan versi mayor dan penjelasan dampak.
 

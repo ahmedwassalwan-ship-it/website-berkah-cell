@@ -1,13 +1,31 @@
 {
+  "A03": {
+    "status": "LULUS",
+    "notes": [
+      "✓ iPhone 11 menampilkan 7 pilihan harga (6 layanan)",
+      "✓ Anti Gores: dua varian (Spy, Bening) tidak digabung",
+      "✓ Tidak ada harga dari tipe lain",
+      "✓ Samsung A50S: Incel dan OLED tampil sebagai dua pilihan"
+    ]
+  },
+  "A04": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Ganti LCD: Incel, Rp 300.000, 30 menit, 7 hari sesuai sumber",
+      "✓ Garansi \"Tidak Ada\" → \"Tanpa garansi\"",
+      "✓ Kualitas \"Jasa\" tampil sebagai label \"Jasa service\", bukan harga atau gratis",
+      "✓ Kualitas \"Tidak Ada\" tidak tampil sebagai label kualitas"
+    ]
+  },
   "A01": {
     "status": "LULUS",
     "notes": [
       "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
-      "✓ Total 111 tipe tercatat setelah penyeragaman huruf model",
+      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
       "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
       "✓ Daftar tipe iPhone berisi 18 tipe",
       "✓ Daftar tipe Vivo berisi 15 tipe",
-      "✓ Daftar tipe Xiaomi berisi 5 tipe",
+      "✓ Daftar tipe Xiaomi berisi 4 tipe",
       "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
       "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
       "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
@@ -28,7 +46,7 @@
       "✓ \"iphone11promax\" menemukan iPhone 11 Pro Max di urutan pertama",
       "✓ \"oppoa77s\" menemukan Oppo A77S di urutan pertama",
       "✓ \"samsunga10\" menemukan Samsung A10 di urutan pertama",
-      "✓ \"redminote9\" menemukan Redmi Note 9 di kedua merek di urutan teratas",
+      "✓ \"redminote9\" menemukan Redmi Note 9 di urutan teratas, satu tipe saja",
       "✓ \"galaxy a10\" menemukan Samsung A10 di urutan pertama, tampil sebagai \"Samsung A10\"",
       "✓ \"samsung galaxy a10\" menemukan Samsung A10 di urutan pertama, tampil sebagai \"Samsung A10\"",
       "✓ \"Galaxy A10\" menemukan Samsung A10 di urutan pertama, tampil sebagai \"Samsung A10\"",
@@ -40,33 +58,15 @@
       "✓ \"iphone bypass\" menampilkan tipe yang punya layanan Bypass beserta harganya",
       "✓ \"bypass iphone\" menampilkan tipe yang punya layanan Bypass beserta harganya",
       "✓ \"lcd y91\" menampilkan harga Ganti LCD Vivo Y91",
-      "✓ \"baterai\" menemukan layanan \"Ganti Batrai\" (alias ejaan)",
-      "✓ \"bate\" menemukan layanan \"Ganti Batrai\" (alias ejaan)",
+      "✓ \"baterai\" menemukan layanan yang di Sheet tertulis \"Ganti Batrai\", tampil sebagai \"Ganti Baterai\"",
+      "✓ \"bate\" menemukan layanan yang di Sheet tertulis \"Ganti Batrai\", tampil sebagai \"Ganti Baterai\"",
       "✓ Kata yang tidak cocok dengan tipe maupun layanan tetap \"belum tercantum\"",
       "✓ Bentuk rapat hanya cocok dari awal kata: \"e1\" tidak memunculkan iPhone 13 atau Realme 10",
       "✓ Pencarian kosong kembali ke grid merek",
       "✓ Saringan di halaman merek juga menerima \"vivoy91\"",
       "✓ Saringan di halaman iPhone menerima nama layanan \"bypass\"",
       "✓ Saringan di halaman Samsung menerima \"galaxy a10\"",
-      "✓ Hasil pencarian muncul dalam 11 ms (target < 300 ms, emulasi desktop)"
-    ]
-  },
-  "A03": {
-    "status": "LULUS",
-    "notes": [
-      "✓ iPhone 11 menampilkan 7 pilihan harga (6 layanan)",
-      "✓ Anti Gores: dua varian (Spy, Bening) tidak digabung",
-      "✓ Tidak ada harga dari tipe lain",
-      "✓ Samsung A50S: Incel dan OLED tampil sebagai dua pilihan"
-    ]
-  },
-  "A04": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Ganti LCD: Incel, Rp 300.000, 30 menit, 7 hari sesuai sumber",
-      "✓ Garansi \"Tidak Ada\" → \"Tanpa garansi\"",
-      "✓ Kualitas \"Jasa\" tampil sebagai label \"Jasa service\", bukan harga atau gratis",
-      "✓ Kualitas \"Tidak Ada\" tidak tampil sebagai label kualitas"
+      "✓ Hasil pencarian muncul dalam 30 ms (target < 300 ms, emulasi desktop)"
     ]
   },
   "KEAMANAN": {
@@ -102,14 +102,6 @@
       "✓ Pemulihan setelah gagal tanpa harga contoh"
     ]
   },
-  "A21": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Katalog sah tapi kosong → \"belum tersedia\", bukan gangguan koneksi",
-      "✓ Hasil kosong dibedakan dari kegagalan",
-      "✓ \"Coba lagi\" memuat ulang dan menampilkan katalog asli"
-    ]
-  },
   "A07": {
     "status": "LULUS",
     "notes": [
@@ -121,6 +113,14 @@
       "✓ Tidak ada pesan yang terkirim otomatis (WhatsApp tidak dibuka tanpa ketukan)"
     ]
   },
+  "A21": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Katalog sah tapi kosong → \"belum tersedia\", bukan gangguan koneksi",
+      "✓ Hasil kosong dibedakan dari kegagalan",
+      "✓ \"Coba lagi\" memuat ulang dan menampilkan katalog asli"
+    ]
+  },
   "A08": {
     "status": "LULUS",
     "notes": [
@@ -128,9 +128,12 @@
       "✓ detail 360px: tanpa gulir ke samping",
       "✓ detail 360px: tombol bawah tidak menutupi konten terakhir",
       "✓ tipe 360px: tanpa gulir ke samping",
+      "✓ Emulasi Pixel 7 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
       "✓ beranda 390px: tanpa gulir ke samping",
       "✓ detail 390px: tanpa gulir ke samping",
+      "✓ Emulasi iPhone 13 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
       "✓ detail 390px: tombol bawah tidak menutupi konten terakhir",
+      "✓ Catatan: emulasi Chromium (ukuran, sentuh, user agent). Bukan Android/iPhone sungguhan; Safari/WebKit belum diuji.",
       "✓ tipe 390px: tanpa gulir ke samping",
       "✓ beranda 768px: tanpa gulir ke samping",
       "✓ detail 768px: tanpa gulir ke samping",
@@ -142,10 +145,7 @@
       "✓ tipe 1440px: tanpa gulir ke samping",
       "✓ Layar pendek 360×640: kotak pencarian terlihat tanpa menggulir",
       "✓ Simulasi keyboard terbuka (tinggi 360): kotak pencarian dan hasil pertama tetap terlihat",
-      "✓ Panel dengan keyboard (tinggi 360): isian keterangan terlihat dan panel bisa digulir",
-      "✓ Emulasi Pixel 7 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
-      "✓ Emulasi iPhone 13 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
-      "✓ Catatan: emulasi Chromium (ukuran, sentuh, user agent). Bukan Android/iPhone sungguhan; Safari/WebKit belum diuji."
+      "✓ Panel dengan keyboard (tinggi 360): isian keterangan terlihat dan panel bisa digulir"
     ]
   },
   "A09": {
@@ -232,6 +232,14 @@
       "✓ Bantuan layanan tersedia tanpa filter (F12 tetap P1)"
     ]
   },
+  "A10": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Satu-satunya permintaan luar adalah file publik (bukan file utama)",
+      "✓ Aset publik tidak memuat Harga_Modal atau ID file utama",
+      "✓ Respons asli file publik diperiksa terpisah: ekspor 6 Okt 2026 hanya 7 kolom pelanggan; file utama berakses Dibatasi (dicek lewat Google Drive)."
+    ]
+  },
   "A20": {
     "status": "LULUS",
     "notes": [
@@ -241,6 +249,22 @@
       "✓ Tidak ada isian wajib",
       "✓ Keterangan tambahan masuk ke pesan",
       "✓ Layanan terpilih: tombol utama langsung ke WhatsApp tanpa panel"
+    ]
+  },
+  "A22": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Tombol \"Bagikan harga ini\" ada di detail",
+      "✓ Area sentuh tombol Bagikan ≥ 44 px",
+      "✓ Menu berbagi menerima tautan detail iPhone 11 beserta judul",
+      "✓ Setelah berbagi lewat menu HP tidak ada pesan tambahan",
+      "✓ Batal berbagi tidak memunculkan pesan dan tidak menyalin",
+      "✓ Tanpa menu berbagi: tautan disalin dan ada konfirmasi",
+      "✓ Tautan bersalin membuka detail iPhone XS Max",
+      "✓ Back dari tautan yang dibuka mengikuti riwayat asli (A15)",
+      "✓ Clipboard ditolak: tautan tampil di kotak terpilih untuk disalin manual",
+      "✓ Tautan ke tipe yang tidak ada lagi menampilkan pesan \"belum tercantum\"",
+      "✓ Tanpa error JS"
     ]
   },
   "PANEL": {
@@ -260,30 +284,6 @@
       "✓ Pilihan layanan tetap setelah panel ditutup",
       "✓ Isian dibersihkan saat perangkat berubah",
       "✓ Tidak ada error JavaScript"
-    ]
-  },
-  "A10": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Satu-satunya permintaan luar adalah file publik (bukan file utama)",
-      "✓ Aset publik tidak memuat Harga_Modal atau ID file utama",
-      "✓ Respons asli file publik diperiksa terpisah: ekspor 6 Okt 2026 hanya 7 kolom pelanggan; file utama berakses Dibatasi (dicek lewat Google Drive)."
-    ]
-  },
-  "A22": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Tombol \"Bagikan harga ini\" ada di detail",
-      "✓ Area sentuh tombol Bagikan ≥ 44 px",
-      "✓ Menu berbagi menerima tautan detail iPhone 11 beserta judul",
-      "✓ Setelah berbagi lewat menu HP tidak ada pesan tambahan",
-      "✓ Batal berbagi tidak memunculkan pesan dan tidak menyalin",
-      "✓ Tanpa menu berbagi: tautan disalin dan ada konfirmasi",
-      "✓ Tautan bersalin membuka detail iPhone XS Max",
-      "✓ Back dari tautan yang dibuka mengikuti riwayat asli (A15)",
-      "✓ Clipboard ditolak: tautan tampil di kotak terpilih untuk disalin manual",
-      "✓ Tautan ke tipe yang tidak ada lagi menampilkan pesan \"belum tercantum\"",
-      "✓ Tanpa error JS"
     ]
   },
   "A23": {
@@ -391,6 +391,32 @@
       "✓ Dinilai di server uji dan emulasi Chromium; pengindeksan Google dicek pemilik lewat Search Console setelah rilis."
     ]
   },
+  "JUMLAH": {
+    "status": "LULUS",
+    "notes": [
+      "✓ iPhone 11 Ganti LCD menampilkan \"34 HP sudah ganti LCD di sini\" (penulisan berbeda dijumlahkan, iPhone 11 Pro tidak ikut)",
+      "✓ Jumlah di bawah 3 dan baris rusak tidak ditampilkan; keterangan asal angka tampil di Bantuan",
+      "✓ Judul layanan tetap bersih untuk pembaca layar",
+      "✓ Bypass, Bypass Server, dan Bypass Biasa digabung menjadi Bypass",
+      "✓ Jumlah gagal dimuat (berkas tidak ada): harga tetap tampil lengkap tanpa angka dan tanpa error",
+      "✓ Jumlah gagal dimuat (jaringan putus): harga tetap tampil lengkap tanpa angka dan tanpa error",
+      "✓ Jumlah gagal dimuat (isi bukan tabel): harga tetap tampil lengkap tanpa angka dan tanpa error",
+      "✓ Harga tampil lebih dulu; angka yang datang terlambat menyusul tanpa muat ulang",
+      "✓ Berkas publik hanya berisi tipe, layanan, dan jumlah ≥ 3; tanpa harga, modal, teknisi, atau data pelanggan"
+    ]
+  },
+  "CARI": {
+    "status": "LULUS",
+    "notes": [
+      "✓ 15 ketikan sehari-hari dan salah ketik menemukan harga yang benar di urutan pertama",
+      "✓ Layanan yang belum ada harganya: tipe HP tetap tampil, dijelaskan belum tercantum, dengan ajakan bertanya",
+      "✓ Tipe yang memang tidak ada tetap \"belum tercantum\", tidak diganti tipe lain",
+      "✓ Hasil tipe langsung menampilkan harga LCD (\"mulai\" bila lebih dari satu pilihan)",
+      "✓ iPhone 11 menampilkan harga LCD dan jumlah layanan",
+      "✓ Tautan lama Xiaomi \"Redmi Note 9\" membuka Redmi Note 9 dengan layanan dari kedua merek",
+      "✓ Redmi Note 9 tidak lagi muncul di bawah Xiaomi"
+    ]
+  },
   "LACAK": {
     "status": "LULUS",
     "notes": [
@@ -398,9 +424,22 @@
       "✓ Fixture konfigurasi aktif berhasil dibuat",
       "✓ Pencarian tanpa hasil dicatat sekali (\"zzzz99\", sumber instagram); kata pendek dan pencarian yang ada hasilnya tidak dicatat",
       "✓ Klik WhatsApp dicatat dengan konteks tipe, tanpa isi pesan atau data pribadi",
+      "✓ Tautan \"Konfirmasi harga ke owner\" (komplain) tidak dihitung sebagai calon pelanggan",
       "✓ Meta Pixel dan Cloudflare Web Analytics dimuat; klik WhatsApp mengirim event Contact",
       "✓ Tanpa pelanggaran CSP dan tanpa error JS saat pelacakan aktif",
+      "✓ Kunjungan dari halaman layanan tercatat dengan sumber halamannya",
+      "✓ Skrip statistik yang disisipkan Cloudflare tetap diblokir selama teks privasi belum disetujui",
       "✓ Layanan pihak ketiga diganti stub di uji; data sungguhan di Sheet dan Meta Test Events dicek pemilik setelah aktivasi."
+    ]
+  },
+  "STABIL": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Lompatan halaman saat harga dimuat (beranda 390): 0.000 (batas baik Google 0,1)",
+      "✓ Lompatan halaman saat harga dimuat (detail 390): 0.000 (batas baik Google 0,1)",
+      "✓ Lompatan halaman saat harga dimuat (beranda 1440): 0.000 (batas baik Google 0,1)",
+      "✓ Tulisan status toko saat tutup terbaca jelas (kontras 8.1:1, minimal 4,5:1)",
+      "✓ Tulisan status toko saat buka terbaca jelas (kontras 10.4:1, minimal 4,5:1)"
     ]
   },
   "A11": {

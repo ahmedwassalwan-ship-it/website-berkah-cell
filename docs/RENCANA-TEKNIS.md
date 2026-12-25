@@ -198,6 +198,14 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.4, mockup revisi `bf9b25c` (`design/moc
 - Pengukuran di `app.js` (bagian "Pengukuran"): `CONFIG.LOG_URL`, `META_PIXEL_ID`, `CF_BEACON_TOKEN`; kosong = mati. `logEvent()` memakai `navigator.sendBeacon` (text/plain) ke Apps Script `tools/pencatat/Code.gs`. Kode dasar Pixel ditulis di `startTracking()` karena CSP tidak mengizinkan skrip inline. CSP `index.html` sudah mengizinkan connect.facebook.net, www.facebook.com, static.cloudflareinsights.com, cloudflareinsights.com.
 - Teks privasi tambahan masih draf: `docs/DRAF-PRIVASI-WEBSITE.md`.
 
+## Pencarian dan perapihan data (Versi 3.8)
+- Satu pintu: `find(list, q)` dipakai beranda dan halaman merek. Urutannya: nama tipe apa adanya → nama tipe setelah
+  `normalizeQuery()` (`QUERY_FIX` untuk salah ketik, `QUERY_FILLER` untuk kata seperti "harga") → layanan dan kualitas
+  (`serviceSearch`) → tipe yang layanannya belum punya harga (`modelsWithoutService`, ditandai "belum tercantum").
+- `canonical()` memindahkan Xiaomi "Redmi …"/"Poco …" ke mereknya; tautan lama tetap berfungsi. `SERVICE_DISPLAY`
+  merapikan ejaan layanan. Google Sheet tidak diubah.
+- Jumlah pengerjaan dimuat terpisah dari harga (`loadCounts`) dan tidak pernah menahan harga. Lihat docs/PANDUAN-JUMLAH-SERVICE.md.
+
 ## Data
 
 - **Sumber:** file publik "Berkah Cell - Harga Publik (website)", ekspor CSV gviz. Tidak ada Harga_Modal.

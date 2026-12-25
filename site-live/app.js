@@ -1,4 +1,4 @@
-/* BERKAH CELL — Daftar Harga Service HP · Versi 3.7
+/* BERKAH CELL — Daftar Harga Service HP · Versi 3.8
  * Acuan: PRD v0.5, docs/RENCANA-TEKNIS.md.
  * Aturan keamanan: teks dari Sheet SELALU dimasukkan sebagai teks (textContent /
  * createTextNode). Tidak ada innerHTML berisi data dan tidak ada atribut onclick.
@@ -33,6 +33,12 @@
     // Keahlian andalan menurut pemilik (8 Okt 2026). Badge di beranda hanya tampil jika
     // ada tipe yang punya layanan ini di daftar harga.
     SPECIALTY: { label: 'Bypass iCloud iPhone', q: 'bypass' },
+    // Jumlah HP yang sudah dikerjakan per tipe dan layanan (ide pemilik 25 Des 2026), dihitung dari
+    // catatan service toko berstatus "Diambil". Kolom: Tipe, Layanan, Jumlah. Kosong = fitur mati.
+    // Hanya angka gabungan: tanpa harga, modal, teknisi, atau data pelanggan.
+    COUNT_CSV_URL: 'data/jumlah-service.csv',
+    COUNT_MIN: 3, // jumlah di bawah ini tidak ditampilkan
+    COUNT_SINCE: 'Mei 2026', // catatan pertama 26 Mei 2026
     // Pengukuran (Des 2026). Kosong = mati. Diisi hanya setelah pemilik mengirim ID/URL dan
     // menyetujui teks privasi yang menyebut ketiganya.
     LOG_URL: '',          // URL aplikasi web Apps Script (tools/pencatat), mencatat ke Sheet "Pencarian Website"
@@ -51,9 +57,41 @@
   // Keputusan pemilik 6 Okt 2026: "Xiomi" ditampilkan sebagai Xiaomi; Redmi & Poco tetap terpisah.
   const BRAND_ALIAS = { xiomi: 'xiaomi' };
   // Nama lain yang sering diketik pelanggan (8 Okt 2026); hanya untuk pencarian, tidak ditampilkan.
-  const SEARCH_ALIAS = { samsung: ['galaxy', 'samsung galaxy'] };
-  // Kata yang sering diketik untuk nama layanan (Sheet menulis "Ganti Batrai"); hanya untuk pencarian.
-  const SERVICE_ALIAS = { baterai: 'batrai', batre: 'batrai', battery: 'batrai', icloud: 'bypass', layar: 'lcd' };
+  const SEARCH_ALIAS = { samsung: ['galaxy', 'samsung galaxy'], redmi: ['xiaomi', 'xiaomi redmi'], poco: ['xiaomi poco'] };
+  // Ejaan layanan yang dirapikan saat ditampilkan (pemilik 25 Des 2026); isi Sheet tidak diubah.
+  const SERVICE_DISPLAY = { 'ganti batrai': 'Ganti Baterai', 'papan/flexibel cas': 'Papan/Fleksibel Cas' };
+  // Kata yang sering diketik untuk nama layanan; hanya untuk pencarian. Awalan ≥ 3 huruf juga
+  // cocok, jadi "casan" harus sebelum "casing".
+  const SERVICE_ALIAS = {
+    batrai: 'baterai', batre: 'baterai', batere: 'baterai', battery: 'baterai',
+    icloud: 'bypass', hello: 'bypass', layar: 'lcd', screen: 'lcd', touchscreen: 'lcd',
+    konektor: 'connector', casan: 'cas', charger: 'cas', flexibel: 'fleksibel', flexible: 'fleksibel',
+    camera: 'kamera', casing: 'housing', pola: 'kunci', sandi: 'kunci', password: 'kunci', unlock: 'kunci',
+    antigores: 'gores', tempered: 'gores',
+  };
+  // Bahasa sehari-hari dan salah ketik yang umum, diubah sebelum mencari (audit 25 Des 2026).
+  const QUERY_FIX = [
+    [/\b(ipone|ifone|aifon|iphoen|iphne|(?:ipon|ifon|iphon)(?!e))/g, 'iphone '],
+    [/\bip\s*(?=\d|x[rs]?\b|se\b)/g, 'iphone '],
+    [/\b(samsul|samsng|samsun|samsug|samsumg|samung|sansung|sumsung)\b/g, 'samsung'],
+    [/\bsm[\s-]+(?=[a-z]\d)/g, 'samsung '],
+    [/\bopo\b/g, 'oppo'],
+    [/\b(xiomi|xiaomy|xiami|siomi|siaomi|shaomi)\b/g, 'xiaomi'],
+    [/\b(readmi|redmy|redme)\b/g, 'redmi'],
+    [/\b(relme|realmi|relmi)\b/g, 'realme'],
+    [/\b(infinic|infinik|infinit|infinx)\b/g, 'infinix'],
+    [/\bxiaomi\s+(?=redmi|poco)/g, ''],
+    [/\b(kaca|tutup|cover)\s+belakang\b|\bback\s+(glass|door|cover)\b/g, 'backdoor'],
+    [/\banti\s+gores\b|\btemper(ed)?\s+glass?\b/g, 'gores'],
+    [/\b(lubang|port|colokan)\s+(cas|charger)\b/g, 'cas'],
+    [/\b(lupa|unlock|buka|terkunci|kunci)\s+icloud\b|\bhello\s+iphone\b/g, (m) => (m.startsWith('hello') ? 'bypass iphone' : 'bypass')],
+    [/\b(lupa|buka|unlock)\s+(pola|sandi|password|pin|kunci)\b/g, 'kunci'],
+    [/\btombol\s+on(\s*\/?\s*off)?\b/g, 'tombol power'],
+  ];
+  // Kata yang tidak menentukan tipe atau layanan. Diabaikan selama masih ada kata lain.
+  const QUERY_FILLER = new Set(('harga harganya biaya berapa brp service servis servise serpis jasa hp handphone ganti pasang '
+    + 'perbaiki perbaikan benerin untuk buat di batam original ori kak bang bro min mau saya ingin tanya cek info '
+    + 'type tipe merk merek rusak pecah retak').split(' '));
 
   const NEEDS = [
     { id: 'lcd', label: 'Ganti LCD atau layar' },
@@ -66,7 +104,7 @@
     [['lcd', 'layar', 'touchscreen', 'kaca'], 'screen'],
     [['batrai', 'baterai', 'battery'], 'battery'],
     [['kamera', 'camera'], 'camera'],
-    [['cas', 'charger', 'connector', 'konektor', 'flexibel'], 'plug'],
+    [['cas', 'charger', 'connector', 'konektor', 'fleksibel'], 'plug'],
     [['backdoor', 'backglass', 'housing'], 'back'],
     [['anti gores', 'antigores'], 'layers'],
     [['tombol'], 'btn'],
@@ -123,7 +161,10 @@
     try {
       const u = new URLSearchParams(location.search).get('utm_source');
       if (u) return u.slice(0, 40);
-      return document.referrer ? new URL(document.referrer).hostname : 'langsung';
+      if (!document.referrer) return 'langsung';
+      // Datang dari halaman lain di website ini (mis. /ganti-lcd-batam): catat halamannya.
+      const ref = new URL(document.referrer);
+      return ref.hostname === location.hostname ? ref.pathname : ref.hostname;
     } catch (e) { return ''; }
   })();
   function logEvent(jenis, data) {
@@ -207,6 +248,15 @@
   }
 
   function brandKeyOf(raw) { const k = lower(raw); return BRAND_ALIAS[k] || k; }
+  // Merek dan tipe yang dirapikan: "Xiaomi | Redmi Note 9" menjadi "Redmi | Note 9", supaya layanan
+  // satu HP tidak terpecah di dua merek. Dipakai juga untuk tautan lama.
+  function canonical(brandRaw, modelRaw) {
+    let brand = brandKeyOf(brandRaw); let model = clean(modelRaw);
+    if (brand === 'xiaomi') brand = ['redmi', 'poco'].find((b) => lower(model).startsWith(b + ' ')) || brand;
+    if (lower(model).startsWith(brand + ' ')) model = model.slice(brand.length + 1);
+    return { brand, model };
+  }
+  const serviceName = (raw) => SERVICE_DISPLAY[lower(raw)] || raw;
   function brandNameOf(key) {
     return BRAND_DISPLAY[key] || key.replace(/(^|\s)\S/g, (m) => m.toUpperCase());
   }
@@ -247,13 +297,15 @@
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
       const get = (k) => (ci[k] >= 0 && r[ci[k]] !== undefined ? clean(r[ci[k]]) : '');
-      const brandRaw = get('brand'); const modelRaw = get('model'); const layanan = get('layanan');
-      if (!brandRaw && !modelRaw && !layanan) continue;
-      if (!brandRaw || !modelRaw || !layanan) { issues.push({ type: 'baris-tidak-lengkap', line: i + 1 }); continue; }
-      const bKey = brandKeyOf(brandRaw);
+      const brandRaw = get('brand'); const modelCell = get('model'); const layanan = serviceName(get('layanan'));
+      if (!brandRaw && !modelCell && !layanan) continue;
+      if (!brandRaw || !modelCell || !layanan) { issues.push({ type: 'baris-tidak-lengkap', line: i + 1 }); continue; }
+      const { brand: bKey, model: modelRaw } = canonical(brandRaw, modelCell);
+      const moved = bKey !== brandKeyOf(brandRaw);
+      if (moved) issues.push({ type: 'merek-dipindah', line: i + 1, dari: brandRaw + ' ' + modelCell, ke: bKey + ' ' + modelRaw });
       let b = brands.get(bKey);
       if (!b) { b = { key: bKey, name: brandNameOf(bKey), raw: new Set(), models: new Map() }; brands.set(bKey, b); }
-      b.raw.add(lower(brandRaw));
+      if (!moved) b.raw.add(lower(brandRaw));
       const mKey = modelRaw.toLowerCase();
       let m = b.models.get(mKey);
       if (!m) { m = { key: mKey, brand: b, spellings: new Map(), rows: [] }; b.models.set(mKey, m); }
@@ -301,7 +353,35 @@
   }
 
   /* ================= Status aplikasi ================= */
-  const S = { status: 'loading', catalog: null };
+  /* ================= Jumlah pengerjaan ================= */
+  // Catatan toko ditulis bebas ("Bypass server", "Bypass (3 unit)", "Xiaomi Redmi 9A"), jadi
+  // disamakan dulu dengan nama di daftar harga.
+  const deviceKey = (s) => compact(lower(s)).replace(/^xiaomi(?=redmi|poco)/, '').replace(/^samsunggalaxy/, 'samsung');
+  function serviceKey(s) {
+    const k = lower(s).replace(/\s*\(\d+ unit\)$/, '');
+    return k.startsWith('bypass') ? 'bypass' : lower(serviceName(k));
+  }
+  function buildCounts(rows) {
+    const header = (rows[0] || []).map(lower);
+    const [ti, li, ji] = ['tipe', 'layanan', 'jumlah'].map((c) => header.indexOf(c));
+    const counts = new Map();
+    if (ti < 0 || li < 0 || ji < 0) return counts;
+    for (const r of rows.slice(1)) {
+      const n = Number(clean(r[ji]));
+      if (!clean(r[ti]) || !clean(r[li]) || !Number.isInteger(n) || n <= 0) continue;
+      const key = deviceKey(r[ti]) + '|' + serviceKey(r[li]);
+      counts.set(key, (counts.get(key) || 0) + n);
+    }
+    return counts;
+  }
+  // "34 HP sudah ganti LCD di sini", atau '' bila belum ada catatan yang cukup.
+  function countText(m, g) {
+    const n = S.counts.get(deviceKey(m.brand.key + m.key) + '|' + serviceKey(g.name)) || 0;
+    if (n < CONFIG.COUNT_MIN) return '';
+    return n + ' HP sudah ' + (/^ganti /i.test(g.name) ? g.name.replace(/[A-Z][a-z]+/g, lower) : 'dikerjakan') + ' di sini';
+  }
+
+  const S = { status: 'loading', catalog: null, counts: new Map(), onCounts: null };
   const main = document.getElementById('main');
   const fixedLayer = document.getElementById('fixed-layer');
   const panelLayer = document.getElementById('panel-layer');
@@ -388,7 +468,11 @@
 
   document.addEventListener('click', (e) => {
     const wa = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
-    if (wa) { logEvent('klik_wa', { konteks: waContext() }); pixel('track', 'Contact'); return; }
+    if (wa) {
+      // Komplain harga bukan calon pelanggan baru, jadi tidak dihitung.
+      if (wa.dataset.wa !== 'komplain') { logEvent('klik_wa', { konteks: waContext() }); pixel('track', 'Contact'); }
+      return;
+    }
     const a = e.target.closest && e.target.closest('a[data-nav]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -433,6 +517,7 @@
   function render() {
     renderedHref = location.href;
     teardown();
+    main.classList.toggle('memuat', S.status === 'loading');
     if (S.status === 'loading') return renderLoading();
     if (S.status === 'error') return renderError();
     if (S.status === 'empty') return renderEmpty();
@@ -573,47 +658,99 @@
       return score;
     };
   }
-  function search(q) {
+  function search(list, q) {
     if (!lower(q)) return [];
     const scoreOf = matcher(q);
     const out = [];
-    for (const m of S.catalog.models) {
+    for (const m of list) {
       const score = scoreOf(m);
       if (score >= 0) out.push({ m, score });
     }
     out.sort((a, b) => b.score - a.score || collator.compare(a.m.brand.name, b.m.brand.name) || byModel(a.m, b.m));
-    return out.map((x) => x.m);
+    return out.map((x) => ({ m: x.m }));
   }
-  // Cadangan bila tidak ada nama tipe yang cocok: cari lewat nama layanan, mis. "bypass",
-  // "icloud", "lcd y91", "baterai". Setiap kata harus cocok dengan satu layanan atau nama tipe.
+  // "harga lcd ipon 11" -> "lcd iphone 11"
+  function normalizeQuery(q) {
+    let n = lower(q);
+    for (const [re, to] of QUERY_FIX) n = n.replace(re, to);
+    const toks = clean(n).split(' ');
+    const kept = toks.filter((t) => !QUERY_FILLER.has(t));
+    return (kept.length ? kept : toks).join(' ');
+  }
+  // Cadangan bila tidak ada nama tipe yang cocok: cari lewat nama layanan atau kualitas, mis.
+  // "bypass", "lcd y91", "oled iphone 13". Setiap kata harus cocok dengan satu layanan,
+  // kualitasnya, atau nama tipe.
   function svcAlias(t) {
     if (SERVICE_ALIAS[t]) return SERVICE_ALIAS[t];
     const k = t.length >= 3 ? Object.keys(SERVICE_ALIAS).find((a) => a.startsWith(t)) : null;
     return k ? SERVICE_ALIAS[k] : '';
   }
+  const tokensOf = (q) => lower(q).split(' ').map(compact).filter(Boolean);
+  const inSvc = (g, t) => compactAt(g.hayC, t) >= 0 || compactAt(g.hayC, svcAlias(t)) >= 0;
+  const inModel = (m, t) => m.hayC.some((hc) => compactAt(hc, t) >= 0);
+  const isQual = (v, t) => t.length >= 3 && v.kualitas.kind === 'quality' && compact(lower(v.kualitas.text)).startsWith(t);
+  const byBrandModel = (a, b) => collator.compare(a.m.brand.name, b.m.brand.name) || byModel(a.m, b.m);
   function serviceSearch(list, q) {
-    const toks = lower(q).split(' ').map(compact).filter(Boolean);
-    if (!toks.length) return [];
-    const inSvc = (g, t) => compactAt(g.hayC, t) >= 0 || compactAt(g.hayC, svcAlias(t)) >= 0;
-    const inModel = (m, t) => m.hayC.some((hc) => compactAt(hc, t) >= 0);
+    const toks = tokensOf(q);
     const out = [];
     for (const m of list) {
-      const g = m.services.find((sv) => toks.some((t) => inSvc(sv, t)) && toks.every((t) => inSvc(sv, t) || inModel(m, t)));
-      if (g) out.push({ m, svc: g });
+      for (const g of m.services) {
+        const rest = toks.filter((t) => !inSvc(g, t) && !inModel(m, t)); // sisanya harus nama kualitas
+        const variants = g.variants.filter((v) => rest.every((t) => isQual(v, t)));
+        if (!variants.length || !(rest.length || toks.some((t) => inSvc(g, t)))) continue;
+        out.push({ m, svc: g, variants, qual: rest.length ? variants[0].kualitas.text : '' });
+        break;
+      }
     }
-    return out;
+    return out.sort(byBrandModel);
+  }
+  // Tipenya ada tetapi layanan yang diketik belum punya harga, mis. "baterai iphone 12" atau
+  // "mati total iphone 11". Hanya bila kata tipenya spesifik (berisi angka atau X/XR/XS/SE).
+  function modelsWithoutService(list, q) {
+    const toks = tokensOf(q);
+    const specific = (t) => /\d/.test(t) || /^(x|xr|xs|se)$/.test(t);
+    const keep = toks.filter((t) => specific(t) || S.catalog.models.some((m) => inModel(m, t)));
+    if (keep.length === toks.length || !keep.some(specific)) return [];
+    const joined = keep.join('');
+    return list.filter((m) => keep.every((t) => inModel(m, t)))
+      .map((m) => ({ m, missing: true, exact: m.hayC.some((hc) => hc.c === joined) })).sort(byBrandModel);
+  }
+  // Satu pintu pencarian untuk beranda dan halaman merek. found = false berarti ada harga yang
+  // dicari pelanggan tetapi belum tercantum.
+  function find(list, q) {
+    const norm = normalizeQuery(q);
+    let items = search(list, q);
+    if (!items.length) items = search(list, norm);
+    if (items.length) return { items, found: true };
+    const svc = serviceSearch(list, norm);
+    const bare = modelsWithoutService(list, norm);
+    if (!svc.length) return { items: bare, found: false };
+    const lacking = bare.filter((x) => x.exact && !svc.some((y) => y.m === x.m));
+    return { items: lacking.concat(svc), found: !lacking.length };
   }
   // Ringkasan satu layanan untuk baris hasil: "Bypass · Rp 100.000" atau rentang harga dari data.
-  function svcSummary(g) {
-    const prices = g.variants.filter((v) => v.price.ok).map((v) => v.price.value);
-    if (!prices.length) return g.name + ' · tanyakan harga';
-    const lo = Math.min(...prices); const hi = Math.max(...prices);
-    return g.name + ' · ' + (lo === hi ? formatRp(lo) : formatRp(lo) + ' – ' + formatRp(hi));
+  function priceRange(variants) {
+    const prices = variants.filter((v) => v.price.ok).map((v) => v.price.value);
+    return prices.length ? [Math.min(...prices), Math.max(...prices)] : null;
+  }
+  function svcSummary(x) {
+    const range = priceRange(x.variants); const name = x.svc.name + (x.qual ? ' ' + x.qual : '');
+    if (!range) return name + ' · tanyakan harga';
+    return name + ' · ' + (range[0] === range[1] ? formatRp(range[0]) : range.map(formatRp).join(' – '));
+  }
+  // Baris tipe tanpa kata layanan: harga LCD, lalu baterai, lalu layanan berharga pertama.
+  function modelSummary(m) {
+    const count = m.services.length + ' layanan';
+    const priced = m.services.filter((g) => priceRange(g.variants));
+    const g = priced.find((x) => /\blcd\b/i.test(x.name)) || priced.find((x) => /baterai/i.test(x.name)) || priced[0];
+    if (!g) return count;
+    const [lo, hi] = priceRange(g.variants);
+    return g.name.replace(/^ganti /i, '') + (lo === hi ? ' ' : ' mulai ') + formatRp(lo) + (m.services.length > 1 ? ' · ' + count : '');
   }
   const modelHref = (m) => urlFor({ name: 'detail', brand: m.brand.key, model: m.key });
   const brandHref = (b) => urlFor({ name: 'brand', brand: b.key });
   function modelItem(m, opts) {
-    const svc = opts && opts.svc ? svcSummary(opts.svc) : m.services.length + ' layanan';
+    const svc = opts && opts.svc ? svcSummary(opts) : opts && opts.missing ? 'Layanan yang dicari belum tercantum' : modelSummary(m);
     return h('li', null, h('a', { class: 'li' + (opts && opts.current ? ' cur' : ''), href: modelHref(m), 'data-nav': true },
       h('span', null,
         h('span', { class: 't' }, opts && opts.short ? m.name : m.fullName, opts && opts.current ? h('span', { class: 'badge-cur', text: 'Sedang dilihat' }) : null),
@@ -656,13 +793,9 @@
           'Tanya service via WhatsApp', () => openPanel({ kind: 'general' })), storeBlock());
         return;
       }
-      let res = search(n).map((m) => ({ m }));
-      if (!res.length) {
-        res = serviceSearch(S.catalog.models, n)
-          .sort((a, b) => collator.compare(a.m.brand.name, b.m.brand.name) || byModel(a.m, b.m));
-      }
+      const { items: res, found } = find(S.catalog.models, n);
       status.hidden = false;
-      settle(n, res.length > 0);
+      settle(n, found);
       if (!res.length) {
         status.textContent = 'Tidak ada tipe yang cocok dengan “' + n + '”.';
         status.classList.add('vh');
@@ -671,10 +804,12 @@
       }
       status.classList.remove('vh');
       const svcNames = [...new Set(res.map((x) => (x.svc ? x.svc.name : '')))];
-      status.textContent = res.length + ' tipe ' + (svcNames.length === 1 && svcNames[0] ? 'dengan layanan ' + svcNames[0] : 'cocok dengan “' + n + '”');
-      appendAll(body, h('ul', { class: 'list' }, res.map((x) => modelItem(x.m, { svc: x.svc }))),
-        helpCard('Bukan tipe yang kamu cari?', 'Tanyakan tipe lain lewat WhatsApp.', 'Tanya service via WhatsApp',
-          () => openPanel({ kind: 'notfound', query: n })));
+      const none = res.every((x) => x.missing);
+      status.textContent = none ? 'Harga untuk “' + n + '” belum tercantum. Ini layanan lain untuk tipe tersebut.'
+        : res.length + ' tipe ' + (svcNames.length === 1 && svcNames[0] ? 'dengan layanan ' + svcNames[0] : 'cocok dengan “' + n + '”');
+      appendAll(body, h('ul', { class: 'list' }, res.map((x) => modelItem(x.m, x))),
+        found ? helpCard('Bukan tipe yang kamu cari?', 'Tanyakan tipe lain lewat WhatsApp.', 'Tanya service via WhatsApp', () => openPanel({ kind: 'notfound', query: n }))
+          : helpCard('Harganya belum tercantum?', 'Tanyakan langsung. Kami bantu cek untuk “' + n + '”.', 'Tanya service via WhatsApp', () => openPanel({ kind: 'notfound', query: n })));
     }
 
     input.value = r.q;
@@ -727,15 +862,13 @@
           () => openPanel({ kind: 'brand', brand: b }))));
     function update(f) {
       const n = lower(f);
-      const scoreOf = matcher(n);
-      let items = (n ? b.list.filter((m) => scoreOf(m) >= 0) : b.list).map((m) => ({ m }));
-      if (n && !items.length) items = serviceSearch(b.list, n);
+      const items = n ? find(b.list, n).items : b.list.map((m) => ({ m }));
       listWrap.textContent = '';
       if (!items.length) {
         appendAll(listWrap, h('p', { class: 'meta-line', role: 'status', text: 'Tidak ada tipe ' + b.name + ' yang cocok dengan “' + clean(f) + '”.' }));
         return;
       }
-      appendAll(listWrap, h('ul', { class: 'list' }, items.map((x) => modelItem(x.m, { short: true, current: ganti && x.m === ganti, svc: x.svc }))));
+      appendAll(listWrap, h('ul', { class: 'list' }, items.map((x) => modelItem(x.m, Object.assign({ short: true, current: ganti && x.m === ganti }, x)))));
     }
     filterInput.value = st().f || '';
     update(filterInput.value);
@@ -747,8 +880,9 @@
 
   /* ================= Detail harga ================= */
   function findModel(r) {
-    const b = findBrand(r.brand); if (!b) return null;
-    return b.models.get(lower(r.model)) || null;
+    const c = canonical(r.brand, r.model);
+    const b = S.catalog.brands.get(c.brand); if (!b) return null;
+    return b.models.get(lower(c.model)) || null;
   }
   function serviceIcon(name) {
     const n = name.toLowerCase();
@@ -818,10 +952,24 @@
       shareNote));
 
     const rowButtons = [];
+    const countEls = m.services.map(() => h('p', { class: 'svc-count', hidden: true }));
+    const countNote = h('li', { hidden: true, text: 'Jumlah HP dihitung dari catatan service toko sejak ' + CONFIG.COUNT_SINCE + '.' });
+    // Angkanya bisa datang setelah harga; harga tidak pernah menunggu angka ini.
+    function syncCounts() {
+      m.services.forEach((g, i) => {
+        const t = countText(m, g); const el = countEls[i];
+        el.textContent = ''; el.hidden = !t;
+        if (t) { appendAll(el, icon('check', 14), h('span', { text: t })); countNote.hidden = false; }
+      });
+    }
+    syncCounts();
+    S.onCounts = syncCounts;
+    cleanupFns.push(() => { S.onCounts = null; });
     const services = h('div', { class: 'services' }, m.services.map((s, gi) => {
       const titleId = 'svc-' + gi;
       return h('section', { class: 'svc', 'aria-labelledby': titleId },
-        h('h2', { id: titleId }, h('span', { class: 'ic' }, icon(serviceIcon(s.name), 18)), s.name),
+        h('div', { class: 'svc-head' }, h('span', { class: 'ic' }, icon(serviceIcon(s.name), 18)),
+          h('div', null, h('h2', { id: titleId, text: s.name }), countEls[gi])),
         s.variants.map((v, vi) => {
           const id = gi + '-' + vi;
           const btn = h('button', { type: 'button', class: 'var', 'aria-pressed': 'false', 'data-sel': id },
@@ -844,7 +992,7 @@
         }));
     }));
 
-    const complaintLink = h('a', { class: 'link-btn', target: '_blank', rel: 'noopener', href: '#' }, 'Konfirmasi harga ke owner', icon('chev', 16));
+    const complaintLink = h('a', { class: 'link-btn', target: '_blank', rel: 'noopener', href: '#', 'data-wa': 'komplain' }, 'Konfirmasi harga ke owner', icon('chev', 16));
     const content = h('div', { class: 'wrap' },
       h('p', { class: 'hint', text: 'Ketuk satu pilihan untuk menanyakannya langsung.' }),
       services,
@@ -857,7 +1005,8 @@
         h('ul', null,
           h('li', { text: 'Harga sudah termasuk jasa pemasangan untuk layanan tersebut.' }),
           h('li', { text: 'Pemeriksaan tidak dikenakan biaya.' }),
-          h('li', { text: 'Garansi dan estimasi mengikuti keterangan setiap layanan. Estimasi adalah perkiraan.' })),
+          h('li', { text: 'Garansi dan estimasi mengikuti keterangan setiap layanan. Estimasi adalah perkiraan.' }),
+          countNote),
         h('p', { text: 'Harga berbeda dari yang ditagih? Sampaikan ke owner lewat WhatsApp toko.' }),
         complaintLink,
         storeLine(),
@@ -947,7 +1096,7 @@
         h('section', { class: 'box' },
           h('h2', { text: 'Harga berbeda dari yang ditagih?' }),
           h('p', { text: 'Sampaikan ke owner lewat WhatsApp toko yang sama. Sebutkan tipe HP dan layanannya.' }),
-          h('div', { class: 'acts' }, waLink(complaintMessage(null), 'Konfirmasi harga ke owner', 'btn-ghost')))));
+          h('div', { class: 'acts' }, waLink(complaintMessage(null), 'Konfirmasi harga ke owner', 'btn-ghost', { 'data-wa': 'komplain' })))));
   }
 
   /* ================= Kondisi data ================= */
@@ -978,6 +1127,15 @@
       storeBlock()));
   }
 
+  async function loadCounts() {
+    if (!CONFIG.COUNT_CSV_URL) return;
+    try {
+      const res = await fetch(CONFIG.COUNT_CSV_URL, { cache: 'no-cache', credentials: 'omit' });
+      if (!res.ok) return;
+      S.counts = buildCounts(parseCSV(await res.text()));
+      if (S.onCounts) S.onCounts();
+    } catch (e) { /* tanpa angka ini website tetap lengkap */ }
+  }
   async function loadData() {
     S.status = 'loading'; render();
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1143,4 +1301,5 @@
   setInterval(refreshOpenStatus, 60000);
   startTracking();
   loadData();
+  loadCounts();
 })();

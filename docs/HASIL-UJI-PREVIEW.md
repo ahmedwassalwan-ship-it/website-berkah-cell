@@ -156,6 +156,15 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
 - Semua uji pesan WhatsApp memakai "service" dan tetap LULUS.
 - **Belum diuji:** tampilan di HP sungguhan (dicek pemilik lewat preview).
 
+## Versi 3.8: hasil audit penuh, perapihan data, dan jumlah pengerjaan (25 Des 2026)
+- `node tests/e2e.js`: semua LULUS (A15 tetap BELUM DIUJI, perlu HP sungguhan). Kelompok baru: JUMLAH, CARI, STABIL.
+- Pencarian diuji dengan 88 ketikan pada data harga 25 Des: yang tidak menemukan apa-apa turun dari 37 menjadi 5,
+  dan kelimanya memang belum ada di daftar harga (iPad, iPhone 16, iPhone 14 Pro Max, mati total, ganti IC).
+- Lompatan halaman saat harga dimuat: dari 0,19–0,43 menjadi di bawah 0,05. Kontras "Tutup sekarang": dari ±2:1 menjadi di atas 4,5:1.
+- Cloudflare ternyata menyisipkan skrip statistik sendiri di website live. CSP 3.7 akan membukanya sebelum teks privasi
+  disetujui, jadi CSP dikembalikan ketat. Cara membukanya saat aktivasi ada di docs/PANDUAN-META-PIXEL.md.
+- Uji berjalan 3 sekaligus (±25 detik); `SERIAL=1 node tests/e2e.js` untuk satu per satu.
+
 ## Versi 3.7: halaman layanan (SEO) dan pengukuran (2 Des 2026)
 
 - **SEO, LULUS:** empat halaman layanan membalas 200 (server uji dan `wrangler dev`; `.html` dialihkan ke alamat bersih), h1, canonical, JSON-LD `Service`, tombol harga, WhatsApp, Maps, tanpa angka harga di HTML, tanpa gulir ke samping di 360 px. "Lihat harga semua tipe" menampilkan LCD 90, Baterai 25, Backdoor 10, Bypass 2 tipe (fixture). Form tanpa JavaScript membuka `/?q=iphone+11`. Footer dan sitemap menautkan keempatnya.
