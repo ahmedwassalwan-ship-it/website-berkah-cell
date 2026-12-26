@@ -156,6 +156,26 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
 - Semua uji pesan WhatsApp memakai "service" dan tetap LULUS.
 - **Belum diuji:** tampilan di HP sungguhan (dicek pemilik lewat preview).
 
+## Versi 3.8: hasil audit penuh, perapihan data, dan jumlah pengerjaan (25 Des 2026)
+- `node tests/e2e.js`: semua LULUS (A15 tetap BELUM DIUJI, perlu HP sungguhan). Kelompok baru: JUMLAH, CARI, STABIL.
+- Pencarian diuji dengan 88 ketikan pada data harga 25 Des: yang tidak menemukan apa-apa turun dari 37 menjadi 5,
+  dan kelimanya memang belum ada di daftar harga (iPad, iPhone 16, iPhone 14 Pro Max, mati total, ganti IC).
+- Lompatan halaman saat harga dimuat: dari 0,19–0,43 menjadi di bawah 0,05. Kontras "Tutup sekarang": dari ±2:1 menjadi di atas 4,5:1.
+- Cloudflare ternyata menyisipkan skrip statistik sendiri di website live. CSP 3.7 akan membukanya sebelum teks privasi
+  disetujui, jadi CSP dikembalikan ketat. Cara membukanya saat aktivasi ada di docs/PANDUAN-META-PIXEL.md.
+- Uji berjalan 3 sekaligus (±25 detik); `SERIAL=1 node tests/e2e.js` untuk satu per satu.
+- **26 Des 2026:** tab `Jumlah_Service` dipasang. Hasilnya 35 baris, cocok dengan hitungan terpisah dari 1.127 catatan
+  (1.102 Diambil, 1.180 unit). Potret sebelumnya salah satu angka: "iPhone 8+" terhitung sebagai iPhone 8 (19, seharusnya 18)
+  dan "iPhone 7+" tidak masuk iPhone 7 Plus (14, seharusnya 15). Tab harga tidak berubah (329 baris, isi identik).
+  Kelompok uji baru: KOREKSI dan GABUNG.
+
+## Versi 3.7: halaman layanan (SEO) dan pengukuran (2 Des 2026)
+
+- **SEO, LULUS:** empat halaman layanan membalas 200 (server uji dan `wrangler dev`; `.html` dialihkan ke alamat bersih), h1, canonical, JSON-LD `Service`, tombol harga, WhatsApp, Maps, tanpa angka harga di HTML, tanpa gulir ke samping di 360 px. "Lihat harga semua tipe" menampilkan LCD 90, Baterai 25, Backdoor 10, Bypass 2 tipe (fixture). Form tanpa JavaScript membuka `/?q=iphone+11`. Footer dan sitemap menautkan keempatnya.
+- **LACAK, LULUS:** konfigurasi kosong (keadaan rilis) tidak membuat request pelacakan apa pun. Dengan konfigurasi uji: pencarian tanpa hasil dicatat sekali per kata dengan sumber `utm_source`; klik WhatsApp dicatat dengan konteks tipe tanpa isi pesan; Meta Pixel mengirim Contact; Cloudflare beacon dimuat; tanpa pelanggaran CSP. Layanan pihak ketiga diganti stub.
+- **A21** diperbaiki: menunggu kartu merek asli, bukan kerangka memuat.
+- **Belum diuji:** baris sungguhan di Sheet, Meta Test Events, dan pengindeksan Google (setelah aktivasi dan rilis).
+
 ## Temuan data (tanpa mengubah Sheet)
 
 Laporan lengkap ada di `tests/hasil/laporan-data-2026-10-06.txt` (`python3 tools/cek_data.py <ekspor.csv>`).

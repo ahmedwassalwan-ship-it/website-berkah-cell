@@ -193,6 +193,24 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.4, mockup revisi `bf9b25c` (`design/moc
 - Cloudflare assets (`html_handling` bawaan) melayani `/privacy` dari `privacy.html`; `tests/server.js` meniru aturan ini.
 - Isi dari draft pemilik; perubahan klausul hanya atas persetujuan pemilik.
 
+## Halaman layanan dan pengukuran (Versi 3.7)
+- Halaman layanan dibuat `tools/buat_halaman_layanan.js` (jangan edit HTML-nya langsung). CSP `script-src 'none'`, `form-action 'self'`; form GET ke `/` memakai parameter `q` yang sudah dibaca `readRoute()`.
+- Pengukuran di `app.js` (bagian "Pengukuran"): `CONFIG.LOG_URL`, `META_PIXEL_ID`, `CF_BEACON_TOKEN`; kosong = mati. `logEvent()` memakai `navigator.sendBeacon` (text/plain) ke Apps Script `tools/pencatat/Code.gs`. Kode dasar Pixel ditulis di `startTracking()` karena CSP tidak mengizinkan skrip inline. CSP `index.html` sudah mengizinkan connect.facebook.net, www.facebook.com, static.cloudflareinsights.com, cloudflareinsights.com.
+- Teks privasi tambahan masih draf: `docs/DRAF-PRIVASI-WEBSITE.md`.
+
+## Pencarian dan perapihan data (Versi 3.8)
+- Satu pintu: `find(list, q)` dipakai beranda dan halaman merek. Urutannya: nama tipe apa adanya → nama tipe setelah
+  `normalizeQuery()` (`QUERY_FIX` untuk salah ketik, `QUERY_FILLER` untuk kata seperti "harga") → layanan dan kualitas
+  (`serviceSearch`) → tipe yang layanannya belum punya harga (`modelsWithoutService`, ditandai "belum tercantum").
+- `canonical()` memindahkan Xiaomi "Redmi …"/"Poco …" ke mereknya; tautan lama tetap berfungsi. `SERVICE_DISPLAY`
+  merapikan ejaan layanan. Google Sheet tidak diubah.
+- Jumlah pengerjaan dibaca dari tab `Jumlah_Service` (gid 260526) di file publik yang sama, terpisah dari harga
+  (`loadCounts`), dan tidak pernah menahan harga. Lihat docs/PANDUAN-JUMLAH-SERVICE.md.
+- `SAME_MODEL`: satu HP dengan dua nama di Sheet (Redmi Note 11, Poco M4 Pro, Oppo A57) digabung ke nama lengkapnya. Bila
+  ditambah, ubah juga `deviceKey` dan rumus tab `Jumlah_Service`.
+- `OWNER_FIX`: delapan koreksi pemilik untuk nilai keliru di Sheet. Tiap koreksi hanya berlaku selama Sheet masih berisi nilai
+  lama; setelah semuanya diperbaiki di Sheet, daftar ini boleh dihapus.
+
 ## Data
 
 - **Sumber:** file publik "Berkah Cell - Harga Publik (website)", ekspor CSV gviz. Tidak ada Harga_Modal.

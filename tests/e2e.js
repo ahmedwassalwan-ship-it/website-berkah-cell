@@ -32,6 +32,8 @@ const BAD = HEADER + [
   '"vivo","Y3","Ganti LCD","Incel","-50000","30 menit","7 hari"',
 ].join('\n') + '\n';
 const EMPTY = HEADER;
+const COUNT_GID = 'gid=260526'; // tab Jumlah_Service
+const COUNT_HEAD = '"Tipe","Layanan","Jumlah"\n';
 const LOGIN_HTML = '<!DOCTYPE html><html><body>Sign in - Google Accounts</body></html>';
 
 const results = {};
@@ -52,6 +54,7 @@ async function newPage(opts = {}) {
   page.on('request', (r) => page.__requests.push(r.url()));
   let n = 0;
   await ctx.route('https://docs.google.com/**', (route) => {
+    if (route.request().url().includes(COUNT_GID)) return route.fulfill({ status: 200, contentType: 'text/csv', headers: { 'access-control-allow-origin': '*' }, body: COUNT_HEAD });
     n++;
     const mode = typeof opts.data === 'function' ? opts.data(n) : (opts.data || 'ok');
     if (mode === 'abort') return route.abort('failed');
@@ -71,28 +74,10 @@ async function run() {
   const srv = await start(); base = srv.url;
   browser = await chromium.launch();
   try {
-    await testCatalog();
-    await testSearch();
-    await testDetailData();
-    await testBadData();
-    await testStates();
-    await testWhatsApp();
-    await testLayout();
-    await testMobileEmulation();
-    await testKeyboard();
-    await testBackBrand();
-    await testBackSearch();
-    await testDirectEntry();
-    await testSticky();
-    await testGanti();
-    await testNotFound();
-    await testPanel();
-    await testNetwork();
-    await testShare();
-    await testMeta();
-    await testStore();
-    await testDomain();
-    await testPolish();
+    // Tiap uji memakai konteks browser sendiri, jadi aman berjalan bersamaan (SERIAL=1 untuk satu per satu).
+    const queue = [testCatalog, testSearch, testDetailData, testBadData, testStates, testWhatsApp, testLayout, testMobileEmulation, testKeyboard, testBackBrand, testBackSearch, testDirectEntry, testSticky, testGanti, testNotFound, testPanel, testNetwork, testShare, testMeta, testStore, testDomain, testPolish, testSeo, testTracking, testCounts, testOwnerFix, testSameModel, testSearchTalk, testStability];
+    const worker = async () => { while (queue.length) await queue.shift()(); };
+    await Promise.all(Array.from({ length: process.env.SERIAL ? 1 : 3 }, worker));
   } finally {
     await browser.close(); srv.srv.close();
   }
@@ -111,12 +96,12 @@ async function run() {
 async function testCatalog() {
   const p = await newPage(); await p.goto(base); await ready(p);
   const tiles = await p.$$eval('.tile', (e) => e.map((x) => x.querySelector('b').textContent + '|' + x.querySelector('span').textContent));
-  const expected = ['Infinix|4 tipe', 'iPhone|18 tipe', 'Itel|3 tipe', 'Oppo|24 tipe', 'Poco|3 tipe', 'Realme|6 tipe', 'Redmi|13 tipe', 'Samsung|20 tipe', 'Vivo|15 tipe', 'Xiaomi|5 tipe'];
+  const expected = ['Infinix|4 tipe', 'iPhone|18 tipe', 'Itel|3 tipe', 'Oppo|24 tipe', 'Poco|3 tipe', 'Realme|6 tipe', 'Redmi|13 tipe', 'Samsung|20 tipe', 'Vivo|15 tipe', 'Xiaomi|4 tipe'];
   expect('A01', JSON.stringify(tiles) === JSON.stringify(expected), 'Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)', tiles);
-  expect('A01', (await p.textContent('.sec-title small')).includes('111 tipe'), 'Total 111 tipe tercatat setelah penyeragaman huruf model');
+  expect('A01', (await p.textContent('.sec-title small')).includes('110 tipe'), 'Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9');
   const vis = await p.evaluate(() => ({ clear: getComputedStyle(document.querySelector('.clear')).display, bullet: getComputedStyle(document.querySelector('.grid-brands')).listStyleType }));
   expect('A01', vis.clear === 'none' && vis.bullet === 'none', 'Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet', vis);
-  for (const [brand, count] of [['iPhone', 18], ['Vivo', 15], ['Xiaomi', 5]]) {
+  for (const [brand, count] of [['iPhone', 18], ['Vivo', 15], ['Xiaomi', 4]]) {
     await p.click(`.tile:has(b:text-is("${brand}"))`); await p.waitForSelector('.list');
     const n = await p.$$eval('.list li', (e) => e.length);
     expect('A01', n === count, `Daftar tipe ${brand} berisi ${count} tipe`, n);
@@ -162,7 +147,7 @@ async function testSearch() {
   }
   await p.fill('#q', 'redminote9'); await sleep(50);
   const rn9 = await names();
-  expect('A02', rn9.slice(0, 2).sort().join('|') === 'Redmi Note 9|Xiaomi Redmi Note 9', '"redminote9" menemukan Redmi Note 9 di kedua merek di urutan teratas', rn9);
+  expect('A02', rn9[0] === 'Redmi Note 9' && !rn9.some((x) => x.startsWith('Xiaomi')), '"redminote9" menemukan Redmi Note 9 di urutan teratas, satu tipe saja', rn9);
   // Alias "galaxy" untuk Samsung (permintaan pemilik 8 Okt 2026); nama tampilan tetap "Samsung A10"
   for (const q of ['galaxy a10', 'samsung galaxy a10', 'Galaxy A10', 'galaxya10']) {
     await p.fill('#q', q); await sleep(50);
@@ -185,7 +170,7 @@ async function testSearch() {
   for (const q of ['baterai', 'bate']) {
     await p.fill('#q', q); await sleep(50);
     const r = await rows();
-    expect('A02', r.length === 25 && r.every((x) => / \| Ganti Batrai · /.test(x)), `"${q}" menemukan layanan "Ganti Batrai" (alias ejaan)`, r.slice(0, 3));
+    expect('A02', r.length === 25 && r.every((x) => / \| Ganti Baterai · /.test(x)), `"${q}" menemukan layanan yang di Sheet tertulis "Ganti Batrai", tampil sebagai "Ganti Baterai"`, r.slice(0, 3));
   }
   await p.fill('#q', 'zzz'); await sleep(50);
   expect('A02', (await p.$('.list')) === null, 'Kata yang tidak cocok dengan tipe maupun layanan tetap "belum tercantum"');
@@ -285,8 +270,9 @@ async function testStates() {
   expect('A21', tn.includes('belum tercantum') && !tn.includes('belum berhasil dimuat'), 'Hasil kosong dibedakan dari kegagalan');
   await pn.context().close();
   const pr = await newPage({ data: (n) => (n === 1 ? 'abort' : 'ok') }); await pr.goto(base); await pr.waitForSelector('#retry');
-  await pr.click('#retry'); await pr.waitForSelector('.tile');
-  const rt = { tiles: (await pr.$$('.tile')).length, gagal: (await pr.textContent('main')).includes('belum berhasil'), url: pr.url() };
+  // Tunggu kartu merek asli (a.tile), bukan kerangka memuat (div.tile.skel) yang tampil sesaat setelah klik.
+  await pr.click('#retry'); await pr.waitForSelector('a.tile');
+  const rt = { tiles: (await pr.$$('a.tile')).length, gagal: (await pr.textContent('main')).includes('belum berhasil'), url: pr.url() };
   expect('A21', rt.tiles === 10 && !rt.gagal, '"Coba lagi" memuat ulang dan menampilkan katalog asli', rt);
   expect('A06', (await pr.$$('.tile')).length === 10, 'Pemulihan setelah gagal tanpa harga contoh');
   await pr.context().close();
@@ -954,6 +940,260 @@ async function testPolish() {
   await shot(p, 'poles-beranda-cari-390');
   await p.context().close();
   rec('POLES', 'LULUS', 'Tampilan premium dinilai lewat tangkapan layar emulasi Chromium; perlu dilihat pemilik di HP sungguhan.');
+}
+
+
+/* ---------- SEO: halaman layanan statis (Versi 3.7, Des 2026) ---------- */
+async function testSeo() {
+  const pages = [['ganti-lcd-batam', 'Ganti LCD HP di Batam', 'lcd'], ['ganti-baterai-batam', 'Ganti Baterai HP di Batam', 'baterai'],
+    ['ganti-backdoor-iphone-batam', 'Ganti Backdoor iPhone di Batam', 'backdoor'], ['bypass-icloud-iphone-batam', 'Bypass iCloud iPhone di Batam', 'bypass']];
+  for (const [slug, title, q] of pages) {
+    const p = await newPage({ viewport: { width: 360, height: 740 } });
+    const errs = []; p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    const r = await p.goto(base + slug);
+    const v = await p.evaluate(() => ({ h1: document.querySelector('h1').textContent, canon: document.querySelector('link[rel=canonical]').href,
+      ld: (() => { try { return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@type']; } catch (e) { return null; } })(),
+      all: document.querySelector('.acts .btn-pri').getAttribute('href'), wa: document.querySelector('.acts .btn-ghost').getAttribute('href'),
+      maps: !!document.querySelector('a[href="https://maps.app.goo.gl/9f942hFJcCKjUKnj9"]'), text: document.body.innerText, wide: document.documentElement.scrollWidth > innerWidth }));
+    expect('SEO', r.ok() && v.h1 === title && v.canon === 'https://berkahcellbatam.com/' + slug && v.ld === 'Service' && v.all === '/?q=' + q
+      && /^https:\/\/wa\.me\/6289625050525\?text=Halo%20BERKAH%20CELL/.test(v.wa) && v.maps && !/servis|Rp ?\d/i.test(v.text) && !v.wide && errs.length === 0,
+    `/${slug}: "${title}", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping`, { ...v, text: undefined, errs });
+    // Tombol "Lihat harga semua tipe" membuka hasil layanan di beranda
+    await p.click('.acts .btn-pri'); await p.waitForSelector('.list .li');
+    const n = await p.$$eval('.list .li', (l) => l.length);
+    expect('SEO', n > 0, `/${slug}: "Lihat harga semua tipe" menampilkan ${n} tipe`, n);
+    await p.context().close();
+  }
+  // Form tanpa JavaScript: /ganti-lcd-batam → ketik "iphone 11" → beranda dengan hasilnya
+  const f = await newPage(); await f.goto(base + 'ganti-lcd-batam');
+  await f.fill('#q', 'iphone 11'); await f.click('.svc-go'); await f.waitForSelector('.list .li');
+  const ff = await f.evaluate(() => ({ url: location.search, first: document.querySelector('.list .li .t').textContent }));
+  await shot(f, 'seo-form-hasil'); await f.context().close();
+  expect('SEO', ff.url === '?q=iphone+11' && ff.first === 'iPhone 11', 'Kolom "Ketik tipe HP" di halaman layanan membuka hasil pencarian di beranda', ff);
+  const s = await newPage({ viewport: { width: 360, height: 740 } }); await s.goto(base + 'ganti-backdoor-iphone-batam'); await shot(s, 'seo-backdoor-360', true); await s.context().close();
+  const h = await newPage(); await h.goto(base); await ready(h);
+  const links = await h.$$eval('.ftr .svc-links a', (as) => as.map((a) => a.getAttribute('href')));
+  await h.context().close();
+  const sm = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'sitemap.xml'), 'utf8');
+  expect('SEO', JSON.stringify(links) === JSON.stringify(pages.map((x) => '/' + x[0])) && pages.every((x) => sm.includes('<loc>https://berkahcellbatam.com/' + x[0] + '</loc>')),
+    'Footer beranda menautkan 4 halaman layanan, dan sitemap memuat keempatnya', links);
+  rec('SEO', 'LULUS', 'Dinilai di server uji dan emulasi Chromium; pengindeksan Google dicek pemilik lewat Search Console setelah rilis.');
+}
+
+/* ---------- LACAK: pencatat Sheet, Meta Pixel, Cloudflare Web Analytics (Versi 3.7) ---------- */
+async function testTracking() {
+  const ext = (u) => /script\.google\.com|facebook\.(net|com)|cloudflareinsights/.test(u);
+  // Konfigurasi kosong (keadaan rilis): tidak ada request pelacakan sama sekali
+  const p = await newPage();
+  await p.goto(base); await ready(p);
+  await p.fill('#q', 'zzzz99'); await sleep(1900);
+  await p.goto(base + '?merek=iphone&tipe=11'); await ready(p);
+  await p.click('.var:has-text("Incel")'); await p.click('.cta a.btn-pri');
+  await sleep(400);
+  expect('LACAK', !p.__requests.some(ext) && !(await p.evaluate(() => 'fbq' in window)), 'Konfigurasi kosong: tidak ada request ke Google Apps Script, Meta, atau Cloudflare Insights', p.__requests.filter(ext));
+  await p.context().close();
+  // Konfigurasi diisi (seperti setelah aktivasi): app.js dimodifikasi lewat route
+  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'app.js'), 'utf8');
+  const on = src.replace("LOG_URL: '',", "LOG_URL: 'https://script.google.com/macros/s/UJI/exec',")
+    .replace("META_PIXEL_ID: '',", "META_PIXEL_ID: '123456789012345',").replace("CF_BEACON_TOKEN: '',", "CF_BEACON_TOKEN: 'tokenuji',");
+  expect('LACAK', (on.match(/UJI|123456789012345|tokenuji/g) || []).length === 3, 'Fixture konfigurasi aktif berhasil dibuat');
+  const q = await newPage();
+  const csp = []; q.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
+  const beacons = [];
+  // Saat aktivasi, CSP di index.html diperluas persis seperti di docs/PANDUAN-META-PIXEL.md.
+  const html = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'index.html'), 'utf8');
+  const guide = fs.readFileSync(path.join(__dirname, '..', 'docs', 'PANDUAN-META-PIXEL.md'), 'utf8');
+  const activeCsp = (guide.match(/`(default-src 'self'; script-src[^`]+)`/) || [])[1];
+  const htmlOn = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]+/, (m, a) => a + activeCsp);
+  await q.route((u) => u.pathname === '/', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: htmlOn }));
+  await q.route('**/app.js*', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: on }));
+  await q.route('https://script.google.com/**', (r) => { beacons.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ status: 200, body: 'ok' }); });
+  await q.route('https://connect.facebook.net/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.__fbLoaded = true;' }));
+  await q.route('https://static.cloudflareinsights.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.__cfLoaded = true;' }));
+  await q.goto(base + '?utm_source=instagram'); await ready(q);
+  await q.evaluate(() => { window.__fbCalls = []; const f = window.fbq; window.fbq = function () { window.__fbCalls.push([...arguments]); return f.apply(this, arguments); }; });
+  await q.fill('#q', 'zz'); await sleep(200); await q.fill('#q', 'zzzz99'); await sleep(1900);
+  await q.fill('#q', ''); await q.fill('#q', 'zzzz99'); await sleep(1900); // kata sama: tidak dicatat dua kali
+  await q.fill('#q', 'iphone 11'); await sleep(1900);
+  await q.goto(base + '?merek=iphone&tipe=11&utm_source=instagram'); await ready(q);
+  await q.evaluate(() => { window.__fbCalls = []; const f = window.fbq; window.fbq = function () { window.__fbCalls.push([...arguments]); return f.apply(this, arguments); }; });
+  await q.click('a:has-text("Konfirmasi harga ke owner")'); await sleep(200); // komplain tidak dihitung
+  await q.click('.var:has-text("Incel")'); await q.click('.cta a.btn-pri'); await sleep(500);
+  const st = await q.evaluate(() => ({ fb: !!window.__fbLoaded, cf: !!window.__cfLoaded, calls: window.__fbCalls.map((c) => c.slice(0, 2).join(':')) }));
+  const kosong = beacons.filter((b) => b.jenis === 'cari_kosong'); const wa = beacons.filter((b) => b.jenis === 'klik_wa');
+  expect('LACAK', kosong.length === 1 && kosong[0].kata === 'zzzz99' && kosong[0].sumber === 'instagram',
+    'Pencarian tanpa hasil dicatat sekali ("zzzz99", sumber instagram); kata pendek dan pencarian yang ada hasilnya tidak dicatat', kosong);
+  expect('LACAK', wa.length === 1 && wa[0].konteks === 'iphone 11' && !('text' in wa[0]) && Object.keys(wa[0]).sort().join() === 'halaman,jenis,konteks,sumber',
+    'Klik WhatsApp dicatat dengan konteks tipe, tanpa isi pesan atau data pribadi', wa);
+  expect('LACAK', st.calls.filter((c) => c === 'track:Contact').length === 1, 'Tautan "Konfirmasi harga ke owner" (komplain) tidak dihitung sebagai calon pelanggan', st.calls);
+  expect('LACAK', st.fb && st.cf && st.calls.includes('track:Contact'), 'Meta Pixel dan Cloudflare Web Analytics dimuat; klik WhatsApp mengirim event Contact', st);
+  expect('LACAK', csp.length === 0 && q.__errors.length === 0, 'Tanpa pelanggaran CSP dan tanpa error JS saat pelacakan aktif', { csp, errors: q.__errors });
+  await q.goto(base + 'ganti-lcd-batam'); await q.click('a:has-text("Lihat harga semua tipe")'); await ready(q);
+  await q.fill('#q', 'qqqq11'); await sleep(1900);
+  const dari = beacons.filter((b) => b.kata === 'qqqq11').map((b) => b.sumber);
+  expect('LACAK', JSON.stringify(dari) === '["/ganti-lcd-batam"]', 'Kunjungan dari halaman layanan tercatat dengan sumber halamannya', dari);
+  await q.context().close();
+  // Cloudflare menyisipkan skrip statistik sendiri di website live; selama pelacakan mati harus diblokir CSP.
+  const c = await newPage(); let ran = 0;
+  await c.route('https://static.cloudflareinsights.com/**', (r) => { ran++; r.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.__cfLoaded = true;' }); });
+  await c.route((u) => u.pathname === '/', (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html.replace('</body>', '<script defer src="https://static.cloudflareinsights.com/beacon.min.js/x"></script></body>') }));
+  await c.goto(base); await ready(c); await sleep(300);
+  expect('LACAK', ran === 0 && !(await c.evaluate(() => window.__cfLoaded)), 'Skrip statistik yang disisipkan Cloudflare tetap diblokir selama teks privasi belum disetujui');
+  await c.context().close();
+  rec('LACAK', 'LULUS', 'Layanan pihak ketiga diganti stub di uji; data sungguhan di Sheet dan Meta Test Events dicek pemilik setelah aktivasi.');
+}
+
+/* ---------- JUMLAH: jumlah HP yang sudah dikerjakan (Versi 3.8, ide pemilik 25 Des 2026) ---------- */
+async function testCounts() {
+  const load = async (reply, url = '?merek=iphone&tipe=11') => {
+    const p = await newPage(); await p.route((u) => u.href.includes(COUNT_GID), reply);
+    await p.goto(base + url); await ready(p); await p.waitForSelector('.svc'); return p;
+  };
+  const shown = (p) => p.$$eval('.svc', (e) => e.map((x) => x.querySelector('h2').textContent + ' | ' + (x.querySelector('.svc-count').hidden ? '' : x.querySelector('.svc-count').textContent)));
+  const note = (p) => p.locator('li:has-text("Jumlah HP dihitung dari catatan service toko sejak Mei 2026.")').isVisible();
+  // Catatan toko ditulis bebas: beda huruf, spasi, dan akhiran harus dijumlahkan ke layanan yang sama.
+  const messy = COUNT_HEAD + ['"iPhone 11","Ganti LCD","30"', '"iphone 11 ","ganti lcd","4"', '"iPhone 11 Pro","Ganti LCD","9"', '"iphone 11","Anti Gores","2"',
+    '"iPhone 11","Ganti Kamera Belakang","<b>5</b>"', '"","Ganti LCD","9"', '"iPhone 8","Bypass Server","3"', '"iphone 8","Bypass Biasa (2 Unit)","1"', '"iPhone 8","Bypass","15"', '"iPhone 8+","Bypass","7"',
+    '"Xiaomi Redmi Note 9","Ganti Batrai","6"'].join('\n');
+  const csv = (body) => (r) => r.fulfill({ status: 200, contentType: 'text/csv', headers: { 'access-control-allow-origin': '*' }, body });
+  let p = await load(csv(messy)); await sleep(100);
+  let s = await shown(p);
+  expect('JUMLAH', s.includes('Ganti LCD | 34 HP sudah ganti LCD di sini'), 'iPhone 11 Ganti LCD menampilkan "34 HP sudah ganti LCD di sini" (penulisan berbeda dijumlahkan, iPhone 11 Pro tidak ikut)', s);
+  expect('JUMLAH', s.filter((x) => !x.endsWith(' | ')).length === 1 && await note(p), 'Jumlah di bawah 3 dan baris rusak tidak ditampilkan; keterangan asal angka tampil di Bantuan', s);
+  expect('JUMLAH', (await p.$eval('.svc h2', (e) => e.textContent)) === 'Ganti LCD' && (await p.$$eval('.svc', (e) => e.every((x) => x.getAttribute('aria-labelledby') === x.querySelector('h2').id))), 'Judul layanan tetap bersih untuk pembaca layar');
+  await p.goto(base + '?merek=iphone&tipe=8'); await ready(p); await sleep(100);
+  s = await shown(p);
+  expect('JUMLAH', s.includes('Bypass | 19 HP sudah dikerjakan di sini'), 'Bypass, Bypass Server, dan Bypass Biasa digabung menjadi Bypass; catatan "iPhone 8+" tidak ikut terhitung sebagai iPhone 8', s);
+  await p.context().close();
+  for (const [name, reply] of [['Google menolak', (r) => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: 'x' })], ['tab dihapus, Google membalas tab harga', csv(CSV)], ['jaringan putus', (r) => r.abort('failed')], ['isi bukan tabel', csv('<html>masuk</html>')]]) {
+    p = await load(reply); await sleep(100); s = await shown(p);
+    expect('JUMLAH', s.every((x) => x.endsWith(' | ')) && !(await note(p)) && p.__errors.length === 0 && (await p.$$('.var')).length === 7, `Jumlah gagal dimuat (${name}): harga tetap tampil lengkap tanpa angka dan tanpa error`, { s, e: p.__errors });
+    await p.context().close();
+  }
+  p = await load(async (r) => { await sleep(1200); await r.fulfill({ status: 200, contentType: 'text/csv', headers: { 'access-control-allow-origin': '*' }, body: messy }).catch(() => {}); });
+  const early = await shown(p); await p.waitForSelector('.svc-count:not([hidden])', { timeout: 4000 });
+  expect('JUMLAH', early.every((x) => x.endsWith(' | ')) && (await shown(p)).includes('Ganti LCD | 34 HP sudah ganti LCD di sini'), 'Harga tampil lebih dulu; angka yang datang terlambat menyusul tanpa muat ulang');
+  await p.context().close();
+  // Sumbernya tab di file publik, bukan file utama, dan tidak ada potret angka lama yang ikut dirilis.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'app.js'), 'utf8');
+  const [price, count] = ['SHEET_CSV_URL', 'COUNT_CSV_URL'].map((k) => new URL(src.match(new RegExp(k + ": '([^']+)'"))[1]));
+  expect('JUMLAH', count.pathname === price.pathname && count.search.includes(COUNT_GID) && !fs.existsSync(path.join(__dirname, '..', 'site-live', 'data')),
+    'Jumlah dibaca langsung dari tab Jumlah_Service di file publik yang sama dengan harga', count.href);
+}
+
+/* ---------- KOREKSI: jawaban pemilik 26 Des 2026 untuk data yang keliru di Sheet ---------- */
+async function testOwnerFix() {
+  const card = async (rows, url, name) => {
+    const p = await newPage(); await p.route((u) => u.href.includes('gid=0'), (r) => r.fulfill({ status: 200, contentType: 'text/csv', headers: { 'access-control-allow-origin': '*' }, body: HEADER + rows.join('\n') }));
+    await p.goto(base + url); await ready(p); await p.waitForSelector('.svc');
+    const t = await p.$$eval('.svc', (e, n) => e.filter((x) => x.querySelector('h2').textContent === n).map((x) => x.textContent.replace(/\s+/g, ' ')).join(), name);
+    await p.context().close(); return t;
+  };
+  const note10 = (q) => [`"samsung","Note 10 Plus","Ganti LCD","${q}","Rp1.500.000","30 menit","7 hari"`];
+  const ip11 = (con, cam) => [`"iphone","11","Connector Cas","Premium","Rp180.000","30 menit","${con}"`, `"iphone","11","Ganti Kamera Belakang","Premium","Rp350.000","60 menit","${cam}"`,
+    '"iphone","12","Connector Cas","Premium","Rp180.000","30 menit","7 hari"', '"iphone","11","Ganti LCD","IPS","Rp300.000","30 menit","3 hari"'];
+  let t = await card(note10('IPS'), '?merek=samsung&tipe=note+10+plus', 'Ganti LCD');
+  expect('KOREKSI', /OLED/.test(t) && !/IPS/.test(t) && /1\.500\.000/.test(t) && /Garansi 7 hari/.test(t), 'Samsung Note 10 Plus Ganti LCD tampil OLED; harga dan garansi tidak berubah', t);
+  t = await card(note10('Incel'), '?merek=samsung&tipe=note+10+plus', 'Ganti LCD');
+  expect('KOREKSI', /Incel/.test(t) && !/OLED/.test(t), 'Setelah Sheet diubah, isi Sheet yang dipakai', t);
+  for (const n of ['Connector Cas', 'Ganti Kamera Belakang']) {
+    t = await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=11', n);
+    expect('KOREKSI', /Tanpa garansi/.test(t) && !/\d+ hari/.test(t), `iPhone 11 ${n} tampil "Tanpa garansi"`, t);
+  }
+  t = await card(ip11('14 hari', '30 hari'), '?merek=iphone&tipe=11', 'Connector Cas');
+  expect('KOREKSI', /Garansi 14 hari/.test(t), 'Garansi baru di Sheet langsung dipakai', t);
+  t = await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=12', 'Connector Cas') + await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=11', 'Ganti LCD');
+  expect('KOREKSI', /Garansi 7 hari/.test(t) && /Garansi 3 hari/.test(t), 'Baris yang tidak disebut pemilik tetap mengikuti Sheet', t);
+  const row = (b, m, l, g) => `"${b}","${m}","${l}","Premium","Rp80.000","30 menit","${g}"`;
+  for (const [b, m, l] of [['redmi', 'Note 9', 'Connector Cas'], ['redmi', 'Note 9 Pro', 'Connector Cas'], ['vivo', 'Y91', 'Connector Cas'], ['iphone', '13', 'Ganti Kamera Belakang'], ['iphone', '13 mini', 'Ganti Kamera Belakang']]) {
+    t = await card([row(b, m, l, '7 hari')], '?merek=' + b + '&tipe=' + encodeURIComponent(m.toLowerCase()), l);
+    expect('KOREKSI', /Tanpa garansi/.test(t) && !/\d+ hari/.test(t), `${b} ${m} ${l} tampil "Tanpa garansi"`, t);
+  }
+}
+
+/* ---------- GABUNG: satu HP dengan dua nama di Sheet (pemilik 26 Des 2026) ---------- */
+async function testSameModel() {
+  const r = (b, m, l, h) => `"${b}","${m}","${l}","Premium","${h}","30 menit","7 hari"`;
+  const rows = [r('redmi', 'Note 11', 'Ganti Batrai', 'Rp200.000'), r('redmi', 'Note 11 4G', 'Ganti LCD', 'Rp300.000'), r('redmi', 'Note 11 Pro', 'Ganti LCD', 'Rp280.000'), r('redmi', 'Note 11S 4G', 'Ganti LCD', 'Rp310.000'),
+    r('poco', 'M4 Pro', 'Ganti LCD', 'Rp300.000'), r('poco', 'M4 Pro 4G', 'Ganti Batrai', 'Rp200.000'), r('oppo', 'A57', 'Ganti LCD', 'Rp230.000'), r('oppo', 'A57 2022 4G', 'Ganti Batrai', 'Rp180.000')];
+  const p = await newPage(); const cors = { 'access-control-allow-origin': '*' };
+  await p.route((u) => u.href.includes('gid=0'), (x) => x.fulfill({ status: 200, contentType: 'text/csv', headers: cors, body: HEADER + rows.join('\n') }));
+  await p.route((u) => u.href.includes(COUNT_GID), (x) => x.fulfill({ status: 200, contentType: 'text/csv', headers: cors, body: COUNT_HEAD + '"redmi note 11","ganti lcd","3"\n"oppo a57 2022 4g","ganti baterai","1"\n"oppo a57","ganti baterai","4"' }));
+  const names = () => p.$$eval('.list .t', (e) => e.map((x) => x.firstChild.textContent));
+  for (const [brand, old, full, lcd, bat] of [['redmi', 'note 11', 'Note 11 4G', '300.000', '200.000'], ['poco', 'm4 pro', 'M4 Pro 4G', '300.000', '200.000'], ['oppo', 'a57', 'A57 2022 4G', '230.000', '180.000']]) {
+    const seen = [];
+    for (const t of [old, full.toLowerCase()]) {
+      await p.goto(base + '?merek=' + brand + '&tipe=' + encodeURIComponent(t)); await ready(p); await p.waitForSelector('.svc'); await sleep(60);
+      seen.push((await p.textContent('h1')) + ' ' + (await p.$$eval('.svc', (e) => e.map((x) => x.textContent.replace(/\s+/g, ' ')).join(' / '))));
+    }
+    expect('GABUNG', seen[0] === seen[1] && seen[0].includes(full) && seen[0].includes(lcd) && seen[0].includes(bat), `${brand} ${full}: LCD dan baterai di satu halaman, tautan lama tetap terbuka`, seen);
+    await p.goto(base + '?q=' + encodeURIComponent(brand + ' ' + old)); await ready(p); await sleep(60);
+    const n = await names();
+    expect('GABUNG', n[0].toLowerCase() === (brand + ' ' + full).toLowerCase() && n.filter((x) => x.toLowerCase() === n[0].toLowerCase()).length === 1, `Mencari "${brand} ${old}" menemukannya di urutan pertama, sekali saja`, n);
+  }
+  await p.goto(base + '?merek=redmi'); await ready(p); await p.waitForSelector('.list');
+  expect('GABUNG', JSON.stringify(await names()) === JSON.stringify(['Note 11 4G', 'Note 11 Pro', 'Note 11S 4G']), 'Note 11 Pro dan Note 11S tidak ikut tergabung', await names());
+  await p.goto(base + '?merek=redmi&tipe=note+11'); await ready(p); await p.waitForSelector('.svc-count:not([hidden])');
+  const c1 = await p.textContent('.svc-count:not([hidden])');
+  await p.goto(base + '?merek=oppo&tipe=a57'); await ready(p); await p.waitForSelector('.svc-count:not([hidden])');
+  const c2 = await p.textContent('.svc-count:not([hidden])');
+  expect('GABUNG', c1.includes('3 HP sudah ganti LCD') && c2.includes('5 HP sudah ganti baterai'), 'Jumlah service dari kedua nama dijumlahkan', [c1, c2]);
+  await p.context().close();
+}
+
+/* ---------- CARI: bahasa sehari-hari, salah ketik, dan data yang dirapikan (Versi 3.8) ---------- */
+async function testSearchTalk() {
+  const p = await newPage(); await p.goto(base); await ready(p);
+  const rows = async (q) => { await p.fill('#q', q); await sleep(40); return p.$$eval('.list .li', (e) => e.map((x) => x.querySelector('.t').firstChild.textContent + ' | ' + x.querySelector('.s').textContent)); };
+  const cases = [
+    ['harga lcd iphone 11', 'iPhone 11 | Ganti LCD · Rp 300.000'], ['service lcd ipon 11', 'iPhone 11 | Ganti LCD · Rp 300.000'], ['berapa ganti lcd ip11 bang', 'iPhone 11 | Ganti LCD · Rp 300.000'],
+    ['lcd original iphone 11', 'iPhone 11 | Ganti LCD · Rp 300.000'], ['layar pecah iphone 11', 'iPhone 11 | Ganti LCD · Rp 300.000'], ['tempered glass iphone 11', 'iPhone 11 | Anti Gores'],
+    ['opo a77s', 'Oppo A77S'], ['samsul a10', 'Samsung A10'], ['sm a10', 'Samsung A10'], ['hp redmi note 9', 'Redmi Note 9'], ['xiomi redmi note 9', 'Redmi Note 9'], ['xiaomi note 9', 'Redmi Note 9'],
+    ['lupa icloud', 'iPhone 7 plus | Bypass · Rp 60.000'], ['hello iphone', 'iPhone 7 plus | Bypass · Rp 60.000'], ['incel samsung a50s', 'Samsung A50S | Ganti LCD Incel'],
+  ];
+  const bad = [];
+  for (const [q, first] of cases) { const r = await rows(q); if (!r[0] || !r[0].startsWith(first)) bad.push([q, r.slice(0, 2)]); }
+  expect('CARI', !bad.length, cases.length + ' ketikan sehari-hari dan salah ketik menemukan harga yang benar di urutan pertama', bad);
+  let r = await rows('mati total iphone 11');
+  expect('CARI', r[0] === 'iPhone 11 | Layanan yang dicari belum tercantum' && /belum tercantum/.test(await p.textContent('#q-status')) && await p.locator('.helpcard:has-text("mati total iphone 11")').isVisible(),
+    'Layanan yang belum ada harganya: tipe HP tetap tampil, dijelaskan belum tercantum, dengan ajakan bertanya', r);
+  r = await rows('iphone 99');
+  expect('CARI', r.length === 0 && await p.locator('h2:has-text("belum tercantum")').isVisible(), 'Tipe yang memang tidak ada tetap "belum tercantum", tidak diganti tipe lain', r);
+  r = await rows('samsung a50s');
+  expect('CARI', /^Samsung A50S \| LCD mulai Rp [\d.]+$/.test(r[0]), 'Hasil tipe langsung menampilkan harga LCD ("mulai" bila lebih dari satu pilihan)', r);
+  r = await rows('iphone 11');
+  expect('CARI', r[0] === 'iPhone 11 | LCD Rp 300.000 · 6 layanan', 'iPhone 11 menampilkan harga LCD dan jumlah layanan', r);
+  // Data yang dirapikan: Xiaomi "Redmi Note 9" bergabung ke Redmi "Note 9"
+  await p.goto(base + '?merek=xiaomi&tipe=redmi+note+9'); await ready(p);
+  const d = await p.evaluate(() => ({ h1: document.querySelector('.dev h1').textContent, svc: [...document.querySelectorAll('.svc h2')].map((x) => x.textContent) }));
+  expect('CARI', d.h1 === 'Redmi Note 9' && d.svc.length > 1 && d.svc.includes('Backdoor/Backglass'), 'Tautan lama Xiaomi "Redmi Note 9" membuka Redmi Note 9 dengan layanan dari kedua merek', d);
+  await p.goto(base + '?merek=xiaomi'); await ready(p);
+  expect('CARI', !(await p.$$eval('.list .t', (e) => e.map((x) => x.textContent))).some((x) => /redmi/i.test(x)), 'Redmi Note 9 tidak lagi muncul di bawah Xiaomi');
+  await p.context().close();
+}
+
+/* ---------- STABIL: halaman tidak melompat, status toko terbaca (Versi 3.8) ---------- */
+async function testStability() {
+  for (const [name, url, vp] of [['beranda 390', '', { width: 390, height: 844 }], ['detail 390', '?merek=iphone&tipe=11', { width: 390, height: 844 }], ['beranda 1440', '', { width: 1440, height: 900 }]]) {
+    const p = await newPage({ viewport: vp });
+    await p.route('https://docs.google.com/**', async (r) => { await sleep(900); await r.fulfill({ status: 200, contentType: 'text/csv', headers: { 'access-control-allow-origin': '*' }, body: CSV }).catch(() => {}); });
+    await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await p.goto(base + url); await sleep(300); await ready(p); await sleep(500);
+    const cls = await p.evaluate(() => window.__cls);
+    expect('STABIL', cls < 0.05, `Lompatan halaman saat harga dimuat (${name}): ${cls.toFixed(3)} (batas baik Google 0,1)`);
+    await p.context().close();
+  }
+  for (const [name, time] of [['tutup', '2026-12-25T15:00:00Z'], ['buka', '2026-12-25T08:00:00Z']]) {
+    const p = await newPage(); await p.clock.setFixedTime(new Date(time)); await p.goto(base); await ready(p);
+    const c = await p.evaluate(() => {
+      const el = document.querySelector('.open-status .txt'); const [r, g, b] = getComputedStyle(el).color.match(/\d+/g).map(Number);
+      const lum = (v) => { const k = v.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]; };
+      const bg = [36, 50, 73]; // navy kartu ditambah lapisan kapsul, perkiraan paling terang
+      return { text: el.textContent, ratio: (lum([r, g, b]) + 0.05) / (lum(bg) + 0.05) };
+    });
+    expect('STABIL', c.text.toLowerCase().startsWith(name) && c.ratio >= 4.5, `Tulisan status toko saat ${name} terbaca jelas (kontras ${c.ratio.toFixed(1)}:1, minimal 4,5:1)`, c);
+    await p.context().close();
+  }
 }
 
 run().catch((e) => { console.error(e); process.exitCode = 2; });

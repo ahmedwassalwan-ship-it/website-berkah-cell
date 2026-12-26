@@ -1,10 +1,10 @@
 # PRD Website Daftar Harga Servis BERKAH CELL
 
-Versi 0.9 · 26 November 2026 · Bahasa Indonesia
+Versi 0.11 · 25 Desember 2026 · Bahasa Indonesia
 
 **Status:** Tujuh pengembangan navigasi dan bantuan katalog beserta seluruh aturan pendukungnya telah disetujui pemilik pada 5 Oktober 2026. Pada 6 Oktober 2026 pemilik menyetujui arah desain Katalog Bertingkat, menyetujui mockup revisi sebagai acuan implementasi preview, serta menetapkan aturan harga, garansi, arti “Jasa”, nomor WhatsApp, dan normalisasi merek (bagian 9). Setelah meninjau preview, pemilik menyetujui paket peningkatan profesional: tautan berbagi, tampilan tautan saat dibagikan, ikon, dan informasi toko (bagian 9). Desain final website, keputusan operasional yang masih terbuka, dan kesiapan publikasi belum ditetapkan.
 
-**Berkas acuan:** PRD.md. Versi 0.9 menggantikan versi 0.8 sebagai dokumen kebutuhan terbaru. Persetujuan kebutuhan tercatat pada bagian 9; status implementasi dan hasil pengujian dicatat terpisah.
+**Berkas acuan:** PRD.md. Versi 0.11 menggantikan versi 0.10 sebagai dokumen kebutuhan terbaru. Persetujuan kebutuhan tercatat pada bagian 9; status implementasi dan hasil pengujian dicatat terpisah.
 
 **Pemilik produk:** Pemilik BERKAH CELL. **Pengguna dokumen:** Pemilik, desainer, developer, serta AI yang membantu pengembangan berikutnya.
 
@@ -129,6 +129,9 @@ P0 adalah kebutuhan wajib untuk rilis pertama. P1 adalah peningkatan yang dikerj
 | F18 | P0 | Tautan website yang dibagikan di WhatsApp atau media sosial menampilkan judul, deskripsi, dan gambar BERKAH CELL. Website memiliki ikon untuk layar utama HP. Tidak ada penyimpanan harga offline. |
 | F19 | P0 | Informasi toko berupa alamat, jam buka, dan tautan Google Maps tampil di website serta tersedia sebagai data lokal untuk mesin pencari. Status “Buka sekarang” atau “Tutup” dihitung dari jam buka pemilik dalam WIB. Setelah pelanggan memilih layanan, bar tombol bawah menampilkan “Tanya via WhatsApp” dan “Lokasi” (Google Maps) berdampingan. Beranda memuat tiga langkah servis yang hanya berisi fakta: cek harga, tanya lewat WhatsApp, bawa HP ke toko dengan pemeriksaan gratis. Isinya hanya dari data yang diberikan pemilik; bagian ini tidak tampil sebelum datanya tersedia. |
 | F20 | P0 | Halaman statis /privacy (Kebijakan Privasi) dan /terms (Syarat Layanan) dalam bahasa Indonesia dan English untuk pendaftaran aplikasi TikTok. Isinya persis dari draft pemilik 29 Oktober 2026 dengan email bc@berkahcellbatam.com; klausul tidak ditambah atau diubah tanpa persetujuan pemilik. Link kecil ke kedua halaman ada di footer beranda, halaman 404, dan kedua halaman itu. |
+| F21 | P1 | Halaman layanan statis untuk pencarian Google: /ganti-lcd-batam, /ganti-baterai-batam, /ganti-backdoor-iphone-batam, /bypass-icloud-iphone-batam. Isinya hanya fakta yang sudah diputuskan pemilik (cara cek harga per tipe, tiga ketentuan, alamat, jam buka, Maps, WhatsApp), tanpa angka harga di halaman. Kolom cari dan tombol "Lihat harga semua tipe" membuka hasil di beranda. Ditautkan dari footer dan sitemap. |
+| F22 | P1 | Pengukuran: kata pencarian tanpa hasil dan klik WhatsApp dicatat ke Google Sheet milik pemilik lewat Apps Script; Cloudflare Web Analytics; Meta Pixel (PageView, Search, ViewContent, Contact). Tanpa data pribadi dan tanpa isi pesan. Kode terpasang dalam keadaan mati dan baru dinyalakan setelah pemilik mengirim URL/ID/token dan menyetujui teks privasi. |
+| F23 | P1 | Kartu layanan menampilkan jumlah HP yang sudah dikerjakan untuk tipe dan layanan itu, mis. "34 HP sudah ganti LCD di sini". Angka berasal dari catatan service toko berstatus Diambil, dihitung dari seluruh catatan sejak 26 Mei 2026, bertambah otomatis, hanya tampil bila minimal 3, dan tidak boleh dikarang. Data publiknya hanya tipe, layanan, dan jumlah. Lihat docs/PANDUAN-JUMLAH-SERVICE.md. |
 
 ### Pesan bantuan dan konteks WhatsApp
 
@@ -397,9 +400,9 @@ Keputusan berikut tidak menghalangi penyimpanan PRD. Isilah sebelum bagian yang 
 | --- | --- | --- |
 | D01 | Desain final website, font, nilai warna, dan bentuk komponen | Mockup revisi disetujui 6 Okt 2026 sebagai acuan implementasi preview. 7 Okt 2026: pemilik meminta polesan premium sebelum rilis domain; arah Katalog Bertingkat, warna navy-emas, dan alur tetap. Font Plus Jakarta Sans disimpan di situs sendiri. Pemilik menilai tampilan sudah elegan dan mewah. 8 Okt 2026: atas permintaan pemilik, latar diberi motif emboss jalur PCB (cetak timbul, tanpa warna baru). Motif menunggu review pemilik di preview |
 | D02 | Biaya jasa, pemeriksaan, pajak, dan biaya tambahan | Sebagian diputuskan 6 Okt 2026: harga termasuk jasa pemasangan, pemeriksaan tidak dikenakan biaya. Pajak dan biaya tambahan lain masih terbuka |
-| D03 | Garansi serta arti nilai “Tidak Ada” dan “Jasa” | Sebagian diputuskan 6 Okt 2026: garansi mengikuti data, “Tidak Ada” berarti tanpa garansi, arti “Jasa” ditetapkan. Syarat garansi lengkap dan pemakaian “Jasa” atau “Tidak Ada” yang tidak konsisten pada kolom Kualitas masih perlu konfirmasi |
+| D03 | Garansi serta arti nilai “Tidak Ada” dan “Jasa” | Sebagian diputuskan 6 Okt 2026: garansi mengikuti data, “Tidak Ada” berarti tanpa garansi, arti “Jasa” ditetapkan. Diputuskan 26 Des 2026: Connector Cas dan Ganti Kamera Belakang di semua tipe tanpa garansi. Syarat garansi lengkap dan pemakaian “Jasa” atau “Tidak Ada” yang tidak konsisten pada kolom Kualitas masih perlu konfirmasi |
 | D04 | Nomor toko dan owner | Diputuskan 6 Okt 2026: satu nomor 089625050525 untuk servis dan komplain |
-| D05 | Pemetaan merek dan model serta penanganan salah ketik | Merek diputuskan 6 Okt 2026 (Xiomi → Xiaomi; Redmi dan Poco terpisah). Model yang berpotensi ganda, termasuk lintas Xiaomi, Redmi, dan Poco, menunggu pemeriksaan pemilik |
+| D05 | Pemetaan merek dan model serta penanganan salah ketik | Merek diputuskan 6 Okt 2026 (Xiomi → Xiaomi; Redmi dan Poco terpisah). Diputuskan 25 Des 2026: tipe Xiaomi yang namanya diawali Redmi atau Poco digabung ke merek itu (kasus Redmi Note 9). Diputuskan 26 Des 2026: Redmi Note 11 = Note 11 4G, Poco M4 Pro = M4 Pro 4G, Oppo A57 = A57 2022 4G; digabung dengan nama lengkap supaya tidak tertukar dengan versi lain |
 | D06 | Siapa pengelola Sheet, sumber publik yang aman, dan aturan pembaruan harga | Alur kerja perlu didokumentasikan |
 | D07 | Lokasi kode produksi, cara deploy, cadangan, dan prosedur pemulihan | Belum terdokumentasi di paket ini |
 | D08 | Domain sendiri untuk website | Diputuskan 7 Okt 2026: berkahcellbatam.com (Hostinger, 3 tahun sampai 7 Okt 2029, perpanjangan otomatis), nameserver di Cloudflare. Dipercepat karena workers.dev diblokir sebagian ISP di Indonesia. www dialihkan ke domain utama; workers.dev tetap sebagai cadangan |
@@ -427,6 +430,9 @@ Keputusan berikut tidak menghalangi penyimpanan PRD. Isilah sebelum bagian yang 
 - **Versi 0.7, 9 Oktober 2026:** atas permintaan pemilik, F19 dan A24 menambah tombol “Lokasi” di samping “Tanya via WhatsApp” setelah layanan dipilih, supaya pelanggan bisa langsung chat atau datang ke toko. Website menjadi Versi 3.4. Prioritas P0/P1 tidak berubah.
 - **Versi 0.8, 29 Oktober 2026:** atas permintaan pemilik, F20 menambah halaman Kebijakan Privasi dan Syarat Layanan dari draft pemilik untuk aplikasi TikTok. Website menjadi Versi 3.5. Prioritas lain tidak berubah.
 - **Versi 0.9, 26 November 2026:** atas permintaan pemilik, kata "servis" diganti "service" di semua teks website termasuk pesan WhatsApp otomatis, dan judul beranda menjadi "Service iPhone & Android di Batam". Percobaan desain hero lain (3D, meja service, latar) dibatalkan pemilik. Website menjadi Versi 3.6. Prioritas tidak berubah.
+- **Versi 0.10, 2 Desember 2026:** pemilik memilih halaman SEO layanan (F21) dan pengukuran (F22: pencatat pencarian ke Sheet, Cloudflare Web Analytics, Meta Pixel). Pengukuran mati sampai ID dikirim dan teks privasi disetujui. Website menjadi Versi 3.7.
+- **Versi 0.11, 25 Desember 2026:** setelah audit penuh, pemilik menyetujui Paket 1 (pencarian bahasa sehari-hari dan salah ketik, harga LCD di baris hasil, status tutup yang terbaca, halaman tidak melompat, pelacakan tertutup rapat), perapihan data tampil (Redmi Note 9, ejaan Baterai dan Fleksibel), dan F23 (jumlah HP yang sudah dikerjakan). Paket 3 (foto, ulasan, jadwal libur) tidak dikerjakan. Website menjadi Versi 3.8.
+- **Versi 0.12, 26 Desember 2026:** pemilik mengizinkan tab `Jumlah_Service` di file harga publik, jadi angka F23 bertambah otomatis dari seluruh catatan service, dan menerima risiko angkanya terbaca kompetitor. Pemilik memastikan harga LCD iPhone 15 Plus dan 15 Pro Max sudah benar, LCD Samsung Note 10 Plus adalah OLED, serta konektor dan kamera di semua tipe tanpa garansi. Koreksi tampil di website selama Sheet belum diubah (`OWNER_FIX`). Pemilik juga memastikan tiga pasang tipe adalah HP yang sama, jadi digabung (`SAME_MODEL`). Masih Versi 3.8, belum dirilis.
 
 Persetujuan seluruh baseline dapat menghasilkan versi 1.0. Koreksi atau perluasan terbatas menaikkan versi minor; perubahan besar pada cakupan atau aturan bisnis memerlukan versi mayor dan penjelasan dampak.
 
@@ -442,7 +448,7 @@ Simpan PRD bersama bukti desain dan kode agar pekerjaan dapat dilanjutkan tanpa 
 
 Simpan berkas ini sebagai docs/PRD.md di repository website. Jika repository belum memakai folder dokumentasi, PRD.md pada root juga dapat dipilih. Tentukan satu lokasi sebagai acuan utama dan tautkan dari README proyek. Markdown adalah sumber yang diedit; HTML merupakan salinan baca yang diperbarui dari sumber yang sama.
 
-Gunakan riwayat commit untuk melacak perubahan. Contoh pesan commit: docs: approve navigation and catalog assistance requirements v0.2. Versi sebelumnya dapat disimpan sebagai arsip; developer dan AI memakai versi 0.9 sebagai acuan terbaru. Penyimpanan di GitHub tidak menandai website sebagai sudah dipublikasikan atau fitur sebagai sudah diuji.
+Gunakan riwayat commit untuk melacak perubahan. Contoh pesan commit: docs: approve navigation and catalog assistance requirements v0.2. Versi sebelumnya dapat disimpan sebagai arsip; developer dan AI memakai versi 0.10 sebagai acuan terbaru. Penyimpanan di GitHub tidak menandai website sebagai sudah dipublikasikan atau fitur sebagai sudah diuji.
 
 ### Susunan folder yang disarankan
 
