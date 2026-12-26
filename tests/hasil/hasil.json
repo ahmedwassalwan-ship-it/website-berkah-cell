@@ -1,18 +1,4 @@
 {
-  "A01": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
-      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
-      "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
-      "✓ Daftar tipe iPhone berisi 18 tipe",
-      "✓ Daftar tipe Vivo berisi 15 tipe",
-      "✓ Daftar tipe Xiaomi berisi 4 tipe",
-      "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
-      "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
-      "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
-    ]
-  },
   "A03": {
     "status": "LULUS",
     "notes": [
@@ -29,6 +15,20 @@
       "✓ Garansi \"Tidak Ada\" → \"Tanpa garansi\"",
       "✓ Kualitas \"Jasa\" tampil sebagai label \"Jasa service\", bukan harga atau gratis",
       "✓ Kualitas \"Tidak Ada\" tidak tampil sebagai label kualitas"
+    ]
+  },
+  "A01": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
+      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
+      "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
+      "✓ Daftar tipe iPhone berisi 18 tipe",
+      "✓ Daftar tipe Vivo berisi 15 tipe",
+      "✓ Daftar tipe Xiaomi berisi 4 tipe",
+      "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
+      "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
+      "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
     ]
   },
   "A02": {
@@ -66,7 +66,7 @@
       "✓ Saringan di halaman merek juga menerima \"vivoy91\"",
       "✓ Saringan di halaman iPhone menerima nama layanan \"bypass\"",
       "✓ Saringan di halaman Samsung menerima \"galaxy a10\"",
-      "✓ Hasil pencarian muncul dalam 29 ms (target < 300 ms, emulasi desktop)"
+      "✓ Hasil pencarian muncul dalam 15 ms (target < 300 ms, emulasi desktop)"
     ]
   },
   "KEAMANAN": {
@@ -102,6 +102,14 @@
       "✓ Pemulihan setelah gagal tanpa harga contoh"
     ]
   },
+  "A21": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Katalog sah tapi kosong → \"belum tersedia\", bukan gangguan koneksi",
+      "✓ Hasil kosong dibedakan dari kegagalan",
+      "✓ \"Coba lagi\" memuat ulang dan menampilkan katalog asli"
+    ]
+  },
   "A07": {
     "status": "LULUS",
     "notes": [
@@ -111,14 +119,6 @@
       "✓ Semua tautan WhatsApp menuju satu nomor toko",
       "✓ Baris \"Jasa\" → pesan tanpa menyebut kualitas komponen",
       "✓ Tidak ada pesan yang terkirim otomatis (WhatsApp tidak dibuka tanpa ketukan)"
-    ]
-  },
-  "A21": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Katalog sah tapi kosong → \"belum tersedia\", bukan gangguan koneksi",
-      "✓ Hasil kosong dibedakan dari kegagalan",
-      "✓ \"Coba lagi\" memuat ulang dan menampilkan katalog asli"
     ]
   },
   "A08": {
@@ -183,14 +183,6 @@
       "✓ Satu kali Back lagi keluar; huruf yang diketik tidak menambah riwayat"
     ]
   },
-  "A16": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Nama model panjang terbaca utuh di detail (360 px)",
-      "✓ Header kecil muncul saat menggulir dan nama panjang tetap utuh",
-      "✓ Elemen yang mendapat fokus tidak tertutup header kecil maupun tombol bawah"
-    ]
-  },
   "A15": {
     "status": "BELUM DIUJI",
     "notes": [
@@ -202,6 +194,14 @@
       "✓ Forward kembali ke daftar tipe Vivo",
       "✓ Link ke tipe yang tidak ada → pesan \"belum tercantum\" + \"Semua merek\"",
       "• Membuka link dari aplikasi WhatsApp sungguhan belum diuji (hanya emulasi lewat about:blank)."
+    ]
+  },
+  "A16": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Nama model panjang terbaca utuh di detail (360 px)",
+      "✓ Header kecil muncul saat menggulir dan nama panjang tetap utuh",
+      "✓ Elemen yang mendapat fokus tidak tertutup header kecil maupun tombol bawah"
     ]
   },
   "A17": {

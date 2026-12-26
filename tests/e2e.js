@@ -1050,7 +1050,7 @@ async function testCounts() {
     await p.goto(base + url); await ready(p); await p.waitForSelector('.svc'); return p;
   };
   const shown = (p) => p.$$eval('.svc', (e) => e.map((x) => x.querySelector('h2').textContent + ' | ' + (x.querySelector('.svc-count').hidden ? '' : x.querySelector('.svc-count').textContent)));
-  const note = (p) => p.locator('li:has-text("Jumlah HP dihitung dari catatan service toko sejak Mei 2026.")').isVisible();
+  const note = (p) => p.locator('li:has-text("Jumlah HP dihitung dari catatan service toko sejak November 2025.")').isVisible();
   // Catatan toko ditulis bebas: beda huruf, spasi, dan akhiran harus dijumlahkan ke layanan yang sama.
   const messy = COUNT_HEAD + ['"iPhone 11","Ganti LCD","30"', '"iphone 11 ","ganti lcd","4"', '"iPhone 11 Pro","Ganti LCD","9"', '"iphone 11","Anti Gores","2"',
     '"iPhone 11","Ganti Kamera Belakang","<b>5</b>"', '"","Ganti LCD","9"', '"iPhone 8","Bypass Server","3"', '"iphone 8","Bypass Biasa (2 Unit)","1"', '"iPhone 8","Bypass","15"', '"iPhone 8+","Bypass","7"',
