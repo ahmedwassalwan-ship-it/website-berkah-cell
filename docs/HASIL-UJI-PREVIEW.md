@@ -168,6 +168,9 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
   (1.102 Diambil, 1.180 unit). Potret sebelumnya salah satu angka: "iPhone 8+" terhitung sebagai iPhone 8 (19, seharusnya 18)
   dan "iPhone 7+" tidak masuk iPhone 7 Plus (14, seharusnya 15). Tab harga tidak berubah (329 baris, isi identik).
   Kelompok uji baru: KOREKSI dan GABUNG.
+- **Rilis 26 Des 2026 (a0ec99c):** di berkahcellbatam.com, semua halaman membalas 200 (alamat ngawur 404), berkas live sama
+  dengan `main`, harga dan jumlah service termuat, tombol WhatsApp dan Lokasi muncul, tanpa galat dan tanpa permintaan pelacakan.
+  `www` masih membalas 200, belum dialihkan ke domain utama.
 
 ## Versi 3.7: halaman layanan (SEO) dan pengukuran (2 Des 2026)
 
