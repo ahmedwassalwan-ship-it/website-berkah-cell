@@ -171,6 +171,8 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
 - **Rilis 26 Des 2026 (a0ec99c):** di berkahcellbatam.com, semua halaman membalas 200 (alamat ngawur 404), berkas live sama
   dengan `main`, harga dan jumlah service termuat, tombol WhatsApp dan Lokasi muncul, tanpa galat dan tanpa permintaan pelacakan.
   `www` masih membalas 200, belum dialihkan ke domain utama.
+- **Versi 3.9, 26 Des 2026:** buku lama `Cash_In` ikut dihitung. Hasil rumus 56 baris, sama persis dengan hitungan terpisah;
+  iPhone 11 ganti LCD 34 → 51. Uji otomatis semua lulus (A15 tetap BELUM DIUJI).
 
 ## Versi 3.7: halaman layanan (SEO) dan pengukuran (2 Des 2026)
 

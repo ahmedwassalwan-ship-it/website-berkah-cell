@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VER = '3.8.2';
+const VER = '3.9.0';
 const SITE = 'https://berkahcellbatam.com';
 const WA = '6289625050525';
 const MAPS = 'https://maps.app.goo.gl/9f942hFJcCKjUKnj9';

@@ -1,4 +1,4 @@
-/* BERKAH CELL — Daftar Harga Service HP · Versi 3.8
+/* BERKAH CELL — Daftar Harga Service HP · Versi 3.9
  * Acuan: PRD v0.5, docs/RENCANA-TEKNIS.md.
  * Aturan keamanan: teks dari Sheet SELALU dimasukkan sebagai teks (textContent /
  * createTextNode). Tidak ada innerHTML berisi data dan tidak ada atribut onclick.
@@ -39,7 +39,7 @@
     // Hanya angka gabungan: tanpa harga, modal, teknisi, atau data pelanggan.
     COUNT_CSV_URL: 'https://docs.google.com/spreadsheets/d/1mgN8N15Tu-KvNLs2IblKTKVbbtoIiaPOBd-MiFoL5gA/gviz/tq?tqx=out:csv&headers=1&gid=260526',
     COUNT_MIN: 3, // jumlah di bawah ini tidak ditampilkan
-    COUNT_SINCE: 'Mei 2026', // catatan pertama 26 Mei 2026
+    COUNT_SINCE: 'November 2025', // catatan pertama 26 Nov 2025, buku lama digabung 26 Des 2026
     // Pengukuran (Des 2026). Kosong = mati. Diisi hanya setelah pemilik mengirim ID/URL dan
     // menyetujui teks privasi yang menyebut ketiganya.
     LOG_URL: '',          // URL aplikasi web Apps Script (tools/pencatat), mencatat ke Sheet "Pencarian Website"
