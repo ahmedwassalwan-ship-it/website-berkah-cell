@@ -171,7 +171,7 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
 - **Rilis 26 Des 2026 (a0ec99c):** di berkahcellbatam.com, semua halaman membalas 200 (alamat ngawur 404), berkas live sama
   dengan `main`, harga dan jumlah service termuat, tombol WhatsApp dan Lokasi muncul, tanpa galat dan tanpa permintaan pelacakan.
   `www` masih membalas 200, belum dialihkan ke domain utama.
-- **Versi 4.0, 26 Des 2026 (pratinjau, belum dirilis):** halaman harga per tipe. Uji HARGA lulus: 110 tipe di data uji dan sitemap terbuka dengan
+- **Versi 4.0, 26 Des 2026 (dirilis atas persetujuan pemilik):** halaman harga per tipe. Uji HARGA lulus: 110 tipe di data uji dan sitemap terbuka dengan
   judul unik; kualitas, harga, estimasi, dan garansi sama persis dengan halaman detail; penulisan lain dialihkan; tipe yang tidak ada 404; data aneh
   tetap jadi teks; Google gagal memakai salinan terakhir atau 503. Di pratinjau Cloudflare asli: 236 halaman membalas
   200 dengan judul unik (waktu tengah 0,09 detik, tanpa galat batas prosesor); 329 baris Sheet cocok semua lewat hitungan terpisah; 56 jumlah
