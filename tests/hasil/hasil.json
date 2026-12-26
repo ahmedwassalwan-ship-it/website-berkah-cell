@@ -1,4 +1,18 @@
 {
+  "A01": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
+      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
+      "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
+      "✓ Daftar tipe iPhone berisi 18 tipe",
+      "✓ Daftar tipe Vivo berisi 15 tipe",
+      "✓ Daftar tipe Xiaomi berisi 4 tipe",
+      "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
+      "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
+      "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
+    ]
+  },
   "A03": {
     "status": "LULUS",
     "notes": [
@@ -15,20 +29,6 @@
       "✓ Garansi \"Tidak Ada\" → \"Tanpa garansi\"",
       "✓ Kualitas \"Jasa\" tampil sebagai label \"Jasa service\", bukan harga atau gratis",
       "✓ Kualitas \"Tidak Ada\" tidak tampil sebagai label kualitas"
-    ]
-  },
-  "A01": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
-      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
-      "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
-      "✓ Daftar tipe iPhone berisi 18 tipe",
-      "✓ Daftar tipe Vivo berisi 15 tipe",
-      "✓ Daftar tipe Xiaomi berisi 4 tipe",
-      "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
-      "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
-      "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
     ]
   },
   "A02": {
@@ -66,7 +66,7 @@
       "✓ Saringan di halaman merek juga menerima \"vivoy91\"",
       "✓ Saringan di halaman iPhone menerima nama layanan \"bypass\"",
       "✓ Saringan di halaman Samsung menerima \"galaxy a10\"",
-      "✓ Hasil pencarian muncul dalam 27 ms (target < 300 ms, emulasi desktop)"
+      "✓ Hasil pencarian muncul dalam 29 ms (target < 300 ms, emulasi desktop)"
     ]
   },
   "KEAMANAN": {
@@ -131,8 +131,8 @@
       "✓ Emulasi Pixel 7 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
       "✓ beranda 390px: tanpa gulir ke samping",
       "✓ detail 390px: tanpa gulir ke samping",
-      "✓ Emulasi iPhone 13 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
       "✓ detail 390px: tombol bawah tidak menutupi konten terakhir",
+      "✓ Emulasi iPhone 13 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
       "✓ Catatan: emulasi Chromium (ukuran, sentuh, user agent). Bukan Android/iPhone sungguhan; Safari/WebKit belum diuji.",
       "✓ tipe 390px: tanpa gulir ke samping",
       "✓ beranda 768px: tanpa gulir ke samping",
@@ -414,7 +414,12 @@
       "✓ iPhone 11 Connector Cas tampil \"Tanpa garansi\"",
       "✓ iPhone 11 Ganti Kamera Belakang tampil \"Tanpa garansi\"",
       "✓ Garansi baru di Sheet langsung dipakai",
-      "✓ Tipe dan layanan lain tidak ikut berubah"
+      "✓ Baris yang tidak disebut pemilik tetap mengikuti Sheet",
+      "✓ redmi Note 9 Connector Cas tampil \"Tanpa garansi\"",
+      "✓ redmi Note 9 Pro Connector Cas tampil \"Tanpa garansi\"",
+      "✓ vivo Y91 Connector Cas tampil \"Tanpa garansi\"",
+      "✓ iphone 13 Ganti Kamera Belakang tampil \"Tanpa garansi\"",
+      "✓ iphone 13 mini Ganti Kamera Belakang tampil \"Tanpa garansi\""
     ]
   },
   "LACAK": {
@@ -430,6 +435,19 @@
       "✓ Kunjungan dari halaman layanan tercatat dengan sumber halamannya",
       "✓ Skrip statistik yang disisipkan Cloudflare tetap diblokir selama teks privasi belum disetujui",
       "✓ Layanan pihak ketiga diganti stub di uji; data sungguhan di Sheet dan Meta Test Events dicek pemilik setelah aktivasi."
+    ]
+  },
+  "GABUNG": {
+    "status": "LULUS",
+    "notes": [
+      "✓ redmi Note 11 4G: LCD dan baterai di satu halaman, tautan lama tetap terbuka",
+      "✓ Mencari \"redmi note 11\" menemukannya di urutan pertama, sekali saja",
+      "✓ poco M4 Pro 4G: LCD dan baterai di satu halaman, tautan lama tetap terbuka",
+      "✓ Mencari \"poco m4 pro\" menemukannya di urutan pertama, sekali saja",
+      "✓ oppo A57 2022 4G: LCD dan baterai di satu halaman, tautan lama tetap terbuka",
+      "✓ Mencari \"oppo a57\" menemukannya di urutan pertama, sekali saja",
+      "✓ Note 11 Pro dan Note 11S tidak ikut tergabung",
+      "✓ Jumlah service dari kedua nama dijumlahkan"
     ]
   },
   "CARI": {

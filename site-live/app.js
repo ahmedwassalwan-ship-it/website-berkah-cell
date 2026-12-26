@@ -251,11 +251,14 @@
   function brandKeyOf(raw) { const k = lower(raw); return BRAND_ALIAS[k] || k; }
   // Merek dan tipe yang dirapikan: "Xiaomi | Redmi Note 9" menjadi "Redmi | Note 9", supaya layanan
   // satu HP tidak terpecah di dua merek. Dipakai juga untuk tautan lama.
+  // Satu HP yang tercatat dengan dua nama (pemilik 26 Des 2026). Nama lengkap yang dipakai, supaya tidak
+  // tertukar dengan versi lain yang layarnya berbeda (Note 11 5G, M4 Pro 5G, A57 lama).
+  const SAME_MODEL = { 'redmi|note 11': 'Note 11 4G', 'poco|m4 pro': 'M4 Pro 4G', 'oppo|a57': 'A57 2022 4G' };
   function canonical(brandRaw, modelRaw) {
     let brand = brandKeyOf(brandRaw); let model = clean(modelRaw);
     if (brand === 'xiaomi') brand = ['redmi', 'poco'].find((b) => lower(model).startsWith(b + ' ')) || brand;
     if (lower(model).startsWith(brand + ' ')) model = model.slice(brand.length + 1);
-    return { brand, model };
+    return { brand, model: SAME_MODEL[brand + '|' + lower(model)] || model };
   }
   const serviceName = (raw) => SERVICE_DISPLAY[lower(raw)] || raw;
   function brandNameOf(key) {
@@ -286,12 +289,18 @@
   }
   function upperCount(s) { return (s.match(/[A-Z]/g) || []).length; }
 
-  // Jawaban pemilik 26 Des 2026 untuk data yang keliru di Sheet. Tiap koreksi hanya berlaku selama
+  // Jawaban pemilik 26 Des 2026 untuk data yang keliru di Sheet (konektor dan kamera semua tipe tanpa
+  // garansi; daftar ini semua baris yang ada saat itu). Tiap koreksi hanya berlaku selama
   // Sheet masih berisi nilai lama persis itu; begitu Sheet diubah, isi Sheet yang dipakai.
   const OWNER_FIX = [
     { row: 'samsung|note 10 plus|ganti lcd', col: 'kualitas', from: 'ips', to: 'OLED' },
     { row: 'iphone|11|connector cas', col: 'gar', from: '3 hari', to: 'Tidak Ada' },
+    { row: 'redmi|note 9|connector cas', col: 'gar', from: '7 hari', to: 'Tidak Ada' },
+    { row: 'redmi|note 9 pro|connector cas', col: 'gar', from: '7 hari', to: 'Tidak Ada' },
+    { row: 'vivo|y91|connector cas', col: 'gar', from: '7 hari', to: 'Tidak Ada' },
     { row: 'iphone|11|ganti kamera belakang', col: 'gar', from: '30 hari', to: 'Tidak Ada' },
+    { row: 'iphone|13|ganti kamera belakang', col: 'gar', from: '7 hari', to: 'Tidak Ada' },
+    { row: 'iphone|13 mini|ganti kamera belakang', col: 'gar', from: '7 hari', to: 'Tidak Ada' },
   ];
   function buildCatalog(rows) {
     const header = (rows[0] || []).map(lower);
@@ -371,7 +380,8 @@
   // Catatan toko ditulis bebas ("Bypass server", "Bypass (3 unit)", "Xiaomi Redmi 9A"), jadi
   // disamakan dulu dengan nama di daftar harga. "8+" adalah 8 Plus, bukan 8. Aturannya sama dengan
   // rumus di tab Jumlah_Service; ubah keduanya bersamaan (docs/PANDUAN-JUMLAH-SERVICE.md).
-  const deviceKey = (s) => compact(lower(s).replace(/\+/g, 'plus')).replace(/^xiaomi(?=redmi|poco)/, '').replace(/^samsunggalaxy/, 'samsung');
+  const deviceKey = (s) => compact(lower(s).replace(/\+/g, 'plus')).replace(/^xiaomi(?=redmi|poco)/, '').replace(/^samsunggalaxy/, 'samsung')
+    .replace(/^(redminote11|pocom4pro|oppoa57)(2022)?4g$/, '$1'); // pasangan SAME_MODEL
   function serviceKey(s) {
     const k = lower(s).replace(/\s*\(\d+ unit\)$/, '');
     return k.startsWith('bypass') ? 'bypass' : lower(serviceName(k));

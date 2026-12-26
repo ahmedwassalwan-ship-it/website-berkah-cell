@@ -206,8 +206,10 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.4, mockup revisi `bf9b25c` (`design/moc
   merapikan ejaan layanan. Google Sheet tidak diubah.
 - Jumlah pengerjaan dibaca dari tab `Jumlah_Service` (gid 260526) di file publik yang sama, terpisah dari harga
   (`loadCounts`), dan tidak pernah menahan harga. Lihat docs/PANDUAN-JUMLAH-SERVICE.md.
-- `OWNER_FIX`: tiga koreksi pemilik untuk nilai keliru di Sheet. Tiap koreksi hanya berlaku selama Sheet masih berisi nilai
-  lama; setelah ketiganya diperbaiki di Sheet, daftar ini boleh dihapus.
+- `SAME_MODEL`: satu HP dengan dua nama di Sheet (Redmi Note 11, Poco M4 Pro, Oppo A57) digabung ke nama lengkapnya. Bila
+  ditambah, ubah juga `deviceKey` dan rumus tab `Jumlah_Service`.
+- `OWNER_FIX`: delapan koreksi pemilik untuk nilai keliru di Sheet. Tiap koreksi hanya berlaku selama Sheet masih berisi nilai
+  lama; setelah semuanya diperbaiki di Sheet, daftar ini boleh dihapus.
 
 ## Data
 

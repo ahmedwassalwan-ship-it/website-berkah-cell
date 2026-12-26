@@ -10,7 +10,8 @@ Dipasang otomatis 26 Des 2026 dengan izin pemilik, termasuk menerima risiko bahw
   (satu pelanggan bisa membawa beberapa HP).
 - Tampil hanya bila jumlahnya minimal 3 dan layanannya ada di daftar harga.
 - "Bypass", "Bypass biasa", dan "Bypass server" digabung. Beda huruf besar, spasi, "(2 unit)", dan "Xiaomi Redmi …"
-  disamakan. "iPhone 8+" dihitung sebagai iPhone 8 Plus.
+  disamakan. "iPhone 8+" dihitung sebagai iPhone 8 Plus. Redmi Note 11 = Note 11 4G, Poco M4 Pro = M4 Pro 4G,
+  dan Oppo A57 = A57 2022 4G (pemilik, 26 Des 2026).
 - Yang tidak bisa disamakan (salah ketik tipe, "Ganti Tombol" tanpa power/volume) tidak ikut, jadi angkanya
   bisa lebih kecil dari kenyataan, tidak pernah lebih besar dari catatan.
 
@@ -34,7 +35,7 @@ Aturan penyamaan nama harus sama dengan `deviceKey` dan `serviceKey` di `app.js`
 =ARRAYFORMULA(LET(
   minimal; 3;
   berkas; "ID_FILE_UTAMA";
-  kunci_tipe; LAMBDA(teks; REGEXREPLACE(REGEXREPLACE(REGEXREPLACE(SUBSTITUTE(LOWER(teks); "+"; "plus"); "[^a-z0-9]"; ""); "^xiaomi(redmi|poco)"; "$1"); "^samsunggalaxy"; "samsung"));
+  kunci_tipe; LAMBDA(teks; REGEXREPLACE(REGEXREPLACE(REGEXREPLACE(REGEXREPLACE(SUBSTITUTE(LOWER(teks); "+"; "plus"); "[^a-z0-9]"; ""); "^xiaomi(redmi|poco)"; "$1"); "^samsunggalaxy"; "samsung"); "^(redminote11|pocom4pro|oppoa57)(2022)?4g$"; "$1"));
   kunci_layanan; LAMBDA(teks; REGEXREPLACE(REGEXREPLACE(REGEXREPLACE(TRIM(LOWER(teks)); " *\([0-9]+ unit\)$"; ""); "^bypass.*"; "bypass"); "^ganti batrai$"; "ganti baterai"));
   catatan; IMPORTRANGE(berkas; "Service_Transaction!C2:G");
   status; IMPORTRANGE(berkas; "Service_Transaction!Q2:Q");

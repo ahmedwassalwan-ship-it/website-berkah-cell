@@ -75,7 +75,7 @@ async function run() {
   browser = await chromium.launch();
   try {
     // Tiap uji memakai konteks browser sendiri, jadi aman berjalan bersamaan (SERIAL=1 untuk satu per satu).
-    const queue = [testCatalog, testSearch, testDetailData, testBadData, testStates, testWhatsApp, testLayout, testMobileEmulation, testKeyboard, testBackBrand, testBackSearch, testDirectEntry, testSticky, testGanti, testNotFound, testPanel, testNetwork, testShare, testMeta, testStore, testDomain, testPolish, testSeo, testTracking, testCounts, testOwnerFix, testSearchTalk, testStability];
+    const queue = [testCatalog, testSearch, testDetailData, testBadData, testStates, testWhatsApp, testLayout, testMobileEmulation, testKeyboard, testBackBrand, testBackSearch, testDirectEntry, testSticky, testGanti, testNotFound, testPanel, testNetwork, testShare, testMeta, testStore, testDomain, testPolish, testSeo, testTracking, testCounts, testOwnerFix, testSameModel, testSearchTalk, testStability];
     const worker = async () => { while (queue.length) await queue.shift()(); };
     await Promise.all(Array.from({ length: process.env.SERIAL ? 1 : 3 }, worker));
   } finally {
@@ -1091,7 +1091,7 @@ async function testOwnerFix() {
   };
   const note10 = (q) => [`"samsung","Note 10 Plus","Ganti LCD","${q}","Rp1.500.000","30 menit","7 hari"`];
   const ip11 = (con, cam) => [`"iphone","11","Connector Cas","Premium","Rp180.000","30 menit","${con}"`, `"iphone","11","Ganti Kamera Belakang","Premium","Rp350.000","60 menit","${cam}"`,
-    '"iphone","13","Ganti Kamera Belakang","Premium","Rp550.000","60 menit","30 hari"', '"iphone","11","Ganti LCD","IPS","Rp300.000","30 menit","3 hari"'];
+    '"iphone","12","Connector Cas","Premium","Rp180.000","30 menit","7 hari"', '"iphone","11","Ganti LCD","IPS","Rp300.000","30 menit","3 hari"'];
   let t = await card(note10('IPS'), '?merek=samsung&tipe=note+10+plus', 'Ganti LCD');
   expect('KOREKSI', /OLED/.test(t) && !/IPS/.test(t) && /1\.500\.000/.test(t) && /Garansi 7 hari/.test(t), 'Samsung Note 10 Plus Ganti LCD tampil OLED; harga dan garansi tidak berubah', t);
   t = await card(note10('Incel'), '?merek=samsung&tipe=note+10+plus', 'Ganti LCD');
@@ -1102,8 +1102,43 @@ async function testOwnerFix() {
   }
   t = await card(ip11('14 hari', '30 hari'), '?merek=iphone&tipe=11', 'Connector Cas');
   expect('KOREKSI', /Garansi 14 hari/.test(t), 'Garansi baru di Sheet langsung dipakai', t);
-  t = await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=13', 'Ganti Kamera Belakang') + await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=11', 'Ganti LCD');
-  expect('KOREKSI', /Garansi 30 hari/.test(t) && /Garansi 3 hari/.test(t), 'Tipe dan layanan lain tidak ikut berubah', t);
+  t = await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=12', 'Connector Cas') + await card(ip11('3 hari', '30 hari'), '?merek=iphone&tipe=11', 'Ganti LCD');
+  expect('KOREKSI', /Garansi 7 hari/.test(t) && /Garansi 3 hari/.test(t), 'Baris yang tidak disebut pemilik tetap mengikuti Sheet', t);
+  const row = (b, m, l, g) => `"${b}","${m}","${l}","Premium","Rp80.000","30 menit","${g}"`;
+  for (const [b, m, l] of [['redmi', 'Note 9', 'Connector Cas'], ['redmi', 'Note 9 Pro', 'Connector Cas'], ['vivo', 'Y91', 'Connector Cas'], ['iphone', '13', 'Ganti Kamera Belakang'], ['iphone', '13 mini', 'Ganti Kamera Belakang']]) {
+    t = await card([row(b, m, l, '7 hari')], '?merek=' + b + '&tipe=' + encodeURIComponent(m.toLowerCase()), l);
+    expect('KOREKSI', /Tanpa garansi/.test(t) && !/\d+ hari/.test(t), `${b} ${m} ${l} tampil "Tanpa garansi"`, t);
+  }
+}
+
+/* ---------- GABUNG: satu HP dengan dua nama di Sheet (pemilik 26 Des 2026) ---------- */
+async function testSameModel() {
+  const r = (b, m, l, h) => `"${b}","${m}","${l}","Premium","${h}","30 menit","7 hari"`;
+  const rows = [r('redmi', 'Note 11', 'Ganti Batrai', 'Rp200.000'), r('redmi', 'Note 11 4G', 'Ganti LCD', 'Rp300.000'), r('redmi', 'Note 11 Pro', 'Ganti LCD', 'Rp280.000'), r('redmi', 'Note 11S 4G', 'Ganti LCD', 'Rp310.000'),
+    r('poco', 'M4 Pro', 'Ganti LCD', 'Rp300.000'), r('poco', 'M4 Pro 4G', 'Ganti Batrai', 'Rp200.000'), r('oppo', 'A57', 'Ganti LCD', 'Rp230.000'), r('oppo', 'A57 2022 4G', 'Ganti Batrai', 'Rp180.000')];
+  const p = await newPage(); const cors = { 'access-control-allow-origin': '*' };
+  await p.route((u) => u.href.includes('gid=0'), (x) => x.fulfill({ status: 200, contentType: 'text/csv', headers: cors, body: HEADER + rows.join('\n') }));
+  await p.route((u) => u.href.includes(COUNT_GID), (x) => x.fulfill({ status: 200, contentType: 'text/csv', headers: cors, body: COUNT_HEAD + '"redmi note 11","ganti lcd","3"\n"oppo a57 2022 4g","ganti baterai","1"\n"oppo a57","ganti baterai","4"' }));
+  const names = () => p.$$eval('.list .t', (e) => e.map((x) => x.firstChild.textContent));
+  for (const [brand, old, full, lcd, bat] of [['redmi', 'note 11', 'Note 11 4G', '300.000', '200.000'], ['poco', 'm4 pro', 'M4 Pro 4G', '300.000', '200.000'], ['oppo', 'a57', 'A57 2022 4G', '230.000', '180.000']]) {
+    const seen = [];
+    for (const t of [old, full.toLowerCase()]) {
+      await p.goto(base + '?merek=' + brand + '&tipe=' + encodeURIComponent(t)); await ready(p); await p.waitForSelector('.svc'); await sleep(60);
+      seen.push((await p.textContent('h1')) + ' ' + (await p.$$eval('.svc', (e) => e.map((x) => x.textContent.replace(/\s+/g, ' ')).join(' / '))));
+    }
+    expect('GABUNG', seen[0] === seen[1] && seen[0].includes(full) && seen[0].includes(lcd) && seen[0].includes(bat), `${brand} ${full}: LCD dan baterai di satu halaman, tautan lama tetap terbuka`, seen);
+    await p.goto(base + '?q=' + encodeURIComponent(brand + ' ' + old)); await ready(p); await sleep(60);
+    const n = await names();
+    expect('GABUNG', n[0].toLowerCase() === (brand + ' ' + full).toLowerCase() && n.filter((x) => x.toLowerCase() === n[0].toLowerCase()).length === 1, `Mencari "${brand} ${old}" menemukannya di urutan pertama, sekali saja`, n);
+  }
+  await p.goto(base + '?merek=redmi'); await ready(p); await p.waitForSelector('.list');
+  expect('GABUNG', JSON.stringify(await names()) === JSON.stringify(['Note 11 4G', 'Note 11 Pro', 'Note 11S 4G']), 'Note 11 Pro dan Note 11S tidak ikut tergabung', await names());
+  await p.goto(base + '?merek=redmi&tipe=note+11'); await ready(p); await p.waitForSelector('.svc-count:not([hidden])');
+  const c1 = await p.textContent('.svc-count:not([hidden])');
+  await p.goto(base + '?merek=oppo&tipe=a57'); await ready(p); await p.waitForSelector('.svc-count:not([hidden])');
+  const c2 = await p.textContent('.svc-count:not([hidden])');
+  expect('GABUNG', c1.includes('3 HP sudah ganti LCD') && c2.includes('5 HP sudah ganti baterai'), 'Jumlah service dari kedua nama dijumlahkan', [c1, c2]);
+  await p.context().close();
 }
 
 /* ---------- CARI: bahasa sehari-hari, salah ketik, dan data yang dirapikan (Versi 3.8) ---------- */
