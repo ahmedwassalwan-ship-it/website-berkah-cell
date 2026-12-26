@@ -164,6 +164,10 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
 - Cloudflare ternyata menyisipkan skrip statistik sendiri di website live. CSP 3.7 akan membukanya sebelum teks privasi
   disetujui, jadi CSP dikembalikan ketat. Cara membukanya saat aktivasi ada di docs/PANDUAN-META-PIXEL.md.
 - Uji berjalan 3 sekaligus (±25 detik); `SERIAL=1 node tests/e2e.js` untuk satu per satu.
+- **26 Des 2026:** tab `Jumlah_Service` dipasang. Hasilnya 35 baris, cocok dengan hitungan terpisah dari 1.127 catatan
+  (1.102 Diambil, 1.180 unit). Potret sebelumnya salah satu angka: "iPhone 8+" terhitung sebagai iPhone 8 (19, seharusnya 18)
+  dan "iPhone 7+" tidak masuk iPhone 7 Plus (14, seharusnya 15). Tab harga tidak berubah (329 baris, isi identik).
+  Kelompok uji baru: KOREKSI.
 
 ## Versi 3.7: halaman layanan (SEO) dan pengukuran (2 Des 2026)
 

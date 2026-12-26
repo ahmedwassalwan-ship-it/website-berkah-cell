@@ -34,9 +34,10 @@
     // ada tipe yang punya layanan ini di daftar harga.
     SPECIALTY: { label: 'Bypass iCloud iPhone', q: 'bypass' },
     // Jumlah HP yang sudah dikerjakan per tipe dan layanan (ide pemilik 25 Des 2026), dihitung dari
-    // catatan service toko berstatus "Diambil". Kolom: Tipe, Layanan, Jumlah. Kosong = fitur mati.
+    // seluruh catatan service toko berstatus "Diambil". Kolom: Tipe, Layanan, Jumlah. Kosong = fitur mati.
+    // Tab "Jumlah_Service" di file publik yang sama, terisi otomatis oleh rumus (26 Des 2026).
     // Hanya angka gabungan: tanpa harga, modal, teknisi, atau data pelanggan.
-    COUNT_CSV_URL: 'data/jumlah-service.csv',
+    COUNT_CSV_URL: 'https://docs.google.com/spreadsheets/d/1mgN8N15Tu-KvNLs2IblKTKVbbtoIiaPOBd-MiFoL5gA/gviz/tq?tqx=out:csv&headers=1&gid=260526',
     COUNT_MIN: 3, // jumlah di bawah ini tidak ditampilkan
     COUNT_SINCE: 'Mei 2026', // catatan pertama 26 Mei 2026
     // Pengukuran (Des 2026). Kosong = mati. Diisi hanya setelah pemilik mengirim ID/URL dan
@@ -285,6 +286,13 @@
   }
   function upperCount(s) { return (s.match(/[A-Z]/g) || []).length; }
 
+  // Jawaban pemilik 26 Des 2026 untuk data yang keliru di Sheet. Tiap koreksi hanya berlaku selama
+  // Sheet masih berisi nilai lama persis itu; begitu Sheet diubah, isi Sheet yang dipakai.
+  const OWNER_FIX = [
+    { row: 'samsung|note 10 plus|ganti lcd', col: 'kualitas', from: 'ips', to: 'OLED' },
+    { row: 'iphone|11|connector cas', col: 'gar', from: '3 hari', to: 'Tidak Ada' },
+    { row: 'iphone|11|ganti kamera belakang', col: 'gar', from: '30 hari', to: 'Tidak Ada' },
+  ];
   function buildCatalog(rows) {
     const header = (rows[0] || []).map(lower);
     const col = (n) => header.indexOf(n);
@@ -310,9 +318,15 @@
       let m = b.models.get(mKey);
       if (!m) { m = { key: mKey, brand: b, spellings: new Map(), rows: [] }; b.models.set(mKey, m); }
       m.spellings.set(modelRaw, (m.spellings.get(modelRaw) || 0) + 1);
+      const fixed = (c) => {
+        const v = get(c); const f = OWNER_FIX.find((x) => x.col === c && x.row === bKey + '|' + mKey + '|' + lower(layanan) && x.from === lower(v));
+        if (f) issues.push({ type: 'dikoreksi-website', line: i + 1, dari: v, ke: f.to });
+        return f ? f.to : v;
+      };
+      const kualitas = fixed('kualitas'); const gar = fixed('gar');
       m.rows.push({
-        line: i + 1, layanan, kualitasRaw: get('kualitas'), kualitas: kualitasInfo(get('kualitas')),
-        price: parsePrice(get('harga')), est: get('est'), garansiRaw: get('gar'), garansi: garansiText(get('gar')),
+        line: i + 1, layanan, kualitasRaw: kualitas, kualitas: kualitasInfo(kualitas),
+        price: parsePrice(get('harga')), est: get('est'), garansiRaw: gar, garansi: garansiText(gar),
       });
     }
     const models = [];
@@ -355,8 +369,9 @@
   /* ================= Status aplikasi ================= */
   /* ================= Jumlah pengerjaan ================= */
   // Catatan toko ditulis bebas ("Bypass server", "Bypass (3 unit)", "Xiaomi Redmi 9A"), jadi
-  // disamakan dulu dengan nama di daftar harga.
-  const deviceKey = (s) => compact(lower(s)).replace(/^xiaomi(?=redmi|poco)/, '').replace(/^samsunggalaxy/, 'samsung');
+  // disamakan dulu dengan nama di daftar harga. "8+" adalah 8 Plus, bukan 8. Aturannya sama dengan
+  // rumus di tab Jumlah_Service; ubah keduanya bersamaan (docs/PANDUAN-JUMLAH-SERVICE.md).
+  const deviceKey = (s) => compact(lower(s).replace(/\+/g, 'plus')).replace(/^xiaomi(?=redmi|poco)/, '').replace(/^samsunggalaxy/, 'samsung');
   function serviceKey(s) {
     const k = lower(s).replace(/\s*\(\d+ unit\)$/, '');
     return k.startsWith('bypass') ? 'bypass' : lower(serviceName(k));
@@ -1130,7 +1145,7 @@
   async function loadCounts() {
     if (!CONFIG.COUNT_CSV_URL) return;
     try {
-      const res = await fetch(CONFIG.COUNT_CSV_URL, { cache: 'no-cache', credentials: 'omit' });
+      const res = await fetch(CONFIG.COUNT_CSV_URL, { cache: 'no-store', credentials: 'omit' });
       if (!res.ok) return;
       S.counts = buildCounts(parseCSV(await res.text()));
       if (S.onCounts) S.onCounts();
