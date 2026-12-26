@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://berkahcellbatam.com/sitemap.xml
+Sitemap: https://berkahcellbatam.com/sitemap-harga.xml

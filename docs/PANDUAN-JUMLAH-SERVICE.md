@@ -33,11 +33,11 @@ Jeda pembaruannya mengikuti Google (IMPORTRANGE), sama seperti harga.
   harga dan modal di dalamnya.
 - **Jangan mengetik apa pun di tab ini, dan jangan hapus `Jumlah_Lama`.** Teks di bawah A1 membuat rumus berhenti (`#REF!`).
 - Bila tab dihapus atau rumusnya rusak, website tetap menampilkan harga, hanya tanpa tulisan jumlah.
-- Untuk mematikan fitur: kosongkan `COUNT_CSV_URL` di `app.js`.
+- Untuk mematikan fitur: kosongkan `COUNT_CSV_URL` di `katalog.js`.
 
 ## Rumus (cadangan bila terhapus)
 Ganti `ID_FILE_UTAMA` dengan ID yang sama seperti di rumus harga pada tab pertama. `Untitled` adalah nama tab harga.
-Aturan penyamaan nama harus sama dengan `deviceKey` dan `serviceKey` di `app.js`.
+Aturan penyamaan nama harus sama dengan `deviceKey` dan `serviceKey` di `katalog.js`.
 
 ```
 =ARRAYFORMULA(LET(

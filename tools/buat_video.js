@@ -28,7 +28,7 @@ const SITE = path.join(ROOT, 'site-live');
 const ARGS = process.argv.slice(2);
 const ALUR = (ARGS.find((a) => a.startsWith('--alur=')) || '').slice(7) || (ARGS.includes('--alur') ? ARGS[ARGS.indexOf('--alur') + 1] : 'cari');
 const OUT = path.resolve(ARGS.find((a, i) => !a.startsWith('--') && ARGS[i - 1] !== '--alur') || path.join(ROOT, 'video-hasil'));
-// Sama dengan CONFIG.STORE di site-live/app.js (untuk kartu lokasi di video).
+// Sama dengan CONFIG.STORE di site-live/katalog.js (untuk kartu lokasi di video).
 const TOKO = { alamat: 'Avava Jodoh, Lantai Dasar, Batam', status: 'Buka sekarang · sampai 20.00 WIB' };
 const CSV = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'price_list_publik_2026-10-06.csv'), 'utf8');
 const NOW = new Date('2026-10-08T05:30:00Z'); // 12.30 WIB: toko buka
