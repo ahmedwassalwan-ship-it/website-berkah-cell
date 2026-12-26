@@ -333,6 +333,20 @@ body.has-cta main{padding-bottom:32px}
 body.locked{overflow:hidden}
 
 /* ===== Larger screens ===== */
+/* Halaman harga per tipe (/harga dan /harga/<tipe>), dibuat worker/harga.mjs */
+.harga-page{padding-bottom:36px}
+.harga-page .ringkas{margin-top:10px;font-size:15.5px;line-height:1.6;color:var(--ink);max-width:68ch}
+.harga-page .svc-search{margin-top:16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.harga-page .svc-search:focus-within{box-shadow:0 0 0 3px var(--gold)}
+.harga-page a.var{text-decoration:none;align-items:center}
+.harga-page .tanya{flex:0 0 38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E7F6EC;color:#1B7A4B;transition:background .15s var(--ease),color .15s var(--ease)}
+.harga-page a.var:hover .tanya{background:#1B7A4B;color:#fff}
+.harga-page .acts.utama{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px}
+.harga-page .acts.utama .btn-ghost{min-height:54px;border-radius:27px;padding:0 20px}
+.harga-page .lain{margin-top:24px}
+.harga-page .merek{justify-content:flex-start;margin-top:16px}
+.harga-page [id]{scroll-margin-top:72px}
+
 @media (min-width:640px){
   .grid-brands{grid-template-columns:repeat(4,1fr);gap:12px}
   .trust{font-size:13.5px}
@@ -349,6 +363,9 @@ body.locked{overflow:hidden}
   /* Dua kolom mengalir (masonry) supaya kartu dengan jumlah pilihan berbeda tidak meninggalkan celah. */
   .services{display:block;columns:2;column-gap:14px}
   .services .svc{break-inside:avoid;margin-bottom:14px}
+  .harga-page .lain .list{display:grid;grid-template-columns:1fr 1fr}
+  .harga-page .lain .list li{border-top:1px solid var(--line-2);margin-top:-1px}
+  .harga-page .acts.utama{max-width:560px}
   .hero{padding:22px 0 40px}
   .hero h1{font-size:46px;letter-spacing:-1.2px;padding-right:140px}
   .hero .lead{font-size:16.5px;padding-right:140px}

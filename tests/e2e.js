@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
-const { start } = require('./server');
+const { start, buatWorker } = require('./server');
 
 const OUT = path.join(__dirname, 'hasil');
 fs.mkdirSync(OUT, { recursive: true });
@@ -34,6 +34,9 @@ const BAD = HEADER + [
 const EMPTY = HEADER;
 const COUNT_GID = 'gid=260526'; // tab Jumlah_Service
 const COUNT_HEAD = '"Tipe","Layanan","Jumlah"\n';
+// Sheet untuk halaman /harga di server uji: data yang sama dengan browser, ditambah angka service.
+const COUNT_UJI = COUNT_HEAD + '"iphone 11","ganti lcd","51"\n"iphone 11","anti gores","2"\n';
+const sheetUji = async (u) => new Response(u.includes(COUNT_GID) ? COUNT_UJI : CSV);
 const LOGIN_HTML = '<!DOCTYPE html><html><body>Sign in - Google Accounts</body></html>';
 
 const results = {};
@@ -71,11 +74,11 @@ async function shot(page, name, full) { await page.screenshot({ path: path.join(
 const decodeWa = (href) => { const u = new URL(href); return { host: u.host, path: u.pathname, text: u.searchParams.get('text') }; };
 
 async function run() {
-  const srv = await start(); base = srv.url;
+  const srv = await start(0, { sheet: sheetUji }); base = srv.url;
   browser = await chromium.launch();
   try {
     // Tiap uji memakai konteks browser sendiri, jadi aman berjalan bersamaan (SERIAL=1 untuk satu per satu).
-    const queue = [testCatalog, testSearch, testDetailData, testBadData, testStates, testWhatsApp, testLayout, testMobileEmulation, testKeyboard, testBackBrand, testBackSearch, testDirectEntry, testSticky, testGanti, testNotFound, testPanel, testNetwork, testShare, testMeta, testStore, testDomain, testPolish, testSeo, testTracking, testCounts, testOwnerFix, testSameModel, testSearchTalk, testStability];
+    const queue = [testCatalog, testSearch, testDetailData, testBadData, testStates, testWhatsApp, testLayout, testMobileEmulation, testKeyboard, testBackBrand, testBackSearch, testDirectEntry, testSticky, testGanti, testNotFound, testPanel, testNetwork, testShare, testMeta, testStore, testDomain, testPolish, testSeo, testTracking, testCounts, testOwnerFix, testSameModel, testSearchTalk, testStability, testPricePages, testPriceWorker];
     const worker = async () => { while (queue.length) await queue.shift()(); };
     await Promise.all(Array.from({ length: process.env.SERIAL ? 1 : 3 }, worker));
   } finally {
@@ -789,11 +792,11 @@ async function testStore() {
     await pe.context().close();
   }
   // Tanpa data toko: blok tidak tampil.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'app.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'katalog.js'), 'utf8');
   const noStore = src.replace(/STORE: \{[\s\S]*?\n    \},/, 'STORE: null,');
   const q = await newPage();
   expect('A24', noStore !== src, 'Fixture tanpa data toko berhasil dibuat');
-  await q.route('**/app.js*', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: noStore }));
+  await q.route('**/katalog.js*', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: noStore }));
   await q.goto(base); await ready(q);
   const h1 = (await q.$('main .store')) === null && (await q.$('.open-status')) === null;
   const step3 = await q.$eval('.steps li:nth-child(3) p', (e) => e.textContent).catch(() => null);
@@ -975,8 +978,8 @@ async function testSeo() {
   const links = await h.$$eval('.ftr .svc-links a', (as) => as.map((a) => a.getAttribute('href')));
   await h.context().close();
   const sm = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'sitemap.xml'), 'utf8');
-  expect('SEO', JSON.stringify(links) === JSON.stringify(pages.map((x) => '/' + x[0])) && pages.every((x) => sm.includes('<loc>https://berkahcellbatam.com/' + x[0] + '</loc>')),
-    'Footer beranda menautkan 4 halaman layanan, dan sitemap memuat keempatnya', links);
+  expect('SEO', JSON.stringify(links) === JSON.stringify([...pages.map((x) => '/' + x[0]), '/harga']) && pages.every((x) => sm.includes('<loc>https://berkahcellbatam.com/' + x[0] + '</loc>')),
+    'Footer beranda menautkan 4 halaman layanan dan daftar harga per tipe; sitemap memuat keempat halaman layanan', links);
   rec('SEO', 'LULUS', 'Dinilai di server uji dan emulasi Chromium; pengindeksan Google dicek pemilik lewat Search Console setelah rilis.');
 }
 
@@ -1075,7 +1078,7 @@ async function testCounts() {
   expect('JUMLAH', early.every((x) => x.endsWith(' | ')) && (await shown(p)).includes('Ganti LCD | 34 HP sudah ganti LCD di sini'), 'Harga tampil lebih dulu; angka yang datang terlambat menyusul tanpa muat ulang');
   await p.context().close();
   // Sumbernya tab di file publik, bukan file utama, dan tidak ada potret angka lama yang ikut dirilis.
-  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'app.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'katalog.js'), 'utf8');
   const [price, count] = ['SHEET_CSV_URL', 'COUNT_CSV_URL'].map((k) => new URL(src.match(new RegExp(k + ": '([^']+)'"))[1]));
   expect('JUMLAH', count.pathname === price.pathname && count.search.includes(COUNT_GID) && !fs.existsSync(path.join(__dirname, '..', 'site-live', 'data')),
     'Jumlah dibaca langsung dari tab Jumlah_Service di file publik yang sama dengan harga', count.href);
@@ -1194,6 +1197,125 @@ async function testStability() {
     expect('STABIL', c.text.toLowerCase().startsWith(name) && c.ratio >= 4.5, `Tulisan status toko saat ${name} terbaca jelas (kontras ${c.ratio.toFixed(1)}:1, minimal 4,5:1)`, c);
     await p.context().close();
   }
+}
+
+/* ---------- HARGA: halaman harga per tipe untuk Google (Versi 4.0, Paket 2, 26 Des 2026) ---------- */
+const BUKA = (t) => t.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+async function testPricePages() {
+  const p = await newPage(); const errs = []; p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const r = await p.goto(base + 'harga/iphone-11');
+  const v = await p.evaluate(() => {
+    const ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+    return { h1: document.querySelector('h1').textContent, title: document.title, canon: document.querySelector('link[rel=canonical]').href, desc: document.querySelector('meta[name=description]').content,
+      ld: ld.map((x) => x['@type']).join(), offers: ld[0].offers.length, lcd: ld[0].offers.find((o) => /LCD/.test(o.name)), counts: [...document.querySelectorAll('.svc-count')].map((x) => x.textContent), wide: document.documentElement.scrollWidth > innerWidth,
+      wa: new URL(document.querySelector('.var').href).searchParams.get('text'), cta: Math.round(document.querySelector('.acts.utama .btn-pri').getBoundingClientRect().height), text: document.body.innerText };
+  });
+  expect('HARGA', r.status() === 200 && v.h1 === 'Harga Service iPhone 11 di Batam' && v.title === 'Harga Ganti LCD & Service iPhone 11 di Batam | BERKAH CELL' && v.canon === 'https://berkahcellbatam.com/harga/iphone-11'
+    && v.ld === 'Service,BreadcrumbList' && v.lcd.price === 300000 && v.lcd.priceCurrency === 'IDR' && !v.wide && !errs.length && !/servis/i.test(v.text), '/harga/iphone-11: judul, canonical, data terstruktur dengan harga; tanpa galat dan tanpa gulir ke samping', { ...v, text: undefined, errs });
+  expect('HARGA', JSON.stringify(v.counts) === JSON.stringify(['51 HP sudah ganti LCD di sini']) && v.desc.includes('51 HP sudah ganti LCD di sini') && v.text.includes('sejak November 2025') && v.desc.length <= 160,
+    'Jumlah service tampil di halaman dan di keterangan untuk Google (maks. 160 huruf); jumlah di bawah 3 tidak tampil', { c: v.counts, d: v.desc });
+  expect('HARGA', v.cta <= 56, 'Tombol WhatsApp satu baris di layar 390', v.cta);
+  await shot(p, 'harga-iphone-11-390', true);
+  // Isi harus sama dengan halaman detail di website utama
+  const baca = () => p.$$eval('.var', (e) => e.map((x) => [x.querySelector('.q') ? x.querySelector('.q').textContent : '', x.querySelector('.price').textContent, x.querySelector('.sub').textContent.trim()].join(' | ')));
+  const contoh = ['iphone|11|iphone-11', 'samsung|a50s|samsung-a50s', 'redmi|note 9|redmi-note-9', 'iphone|7 plus|iphone-7-plus', 'vivo|y91|vivo-y91', 'oppo|a77s|oppo-a77s'];
+  const beda = [];
+  for (const c of contoh) {
+    const [b, t, slug] = c.split('|');
+    await p.goto(base + 'harga/' + slug); const a = await baca();
+    await p.goto(base + '?merek=' + b + '&tipe=' + encodeURIComponent(t)); await ready(p); await p.waitForSelector('.svc');
+    const d = await baca(); const canon = await p.$eval('link[rel=canonical]', (e) => e.getAttribute('href'));
+    if (!a.length || JSON.stringify(a) !== JSON.stringify(d) || canon !== 'https://berkahcellbatam.com/harga/' + slug) beda.push({ c, a, d, canon });
+  }
+  expect('HARGA', !beda.length, contoh.length + ' tipe: kualitas, harga, estimasi, dan garansi sama persis dengan halaman detail, dan detail menunjuk ke /harga/<tipe>', beda);
+  await p.click('.var:has-text("Rp")'); await p.waitForSelector('.cta a.btn-pri');
+  const waDetail = decodeWa(await p.$eval('.cta a.btn-pri', (e) => e.href)).text;
+  await p.goto(base + 'harga/oppo-a77s');
+  expect('HARGA', decodeWa(await p.$eval('.var', (e) => e.href)).text === waDetail, 'Pesan WhatsApp dari halaman harga sama dengan website', waDetail);
+  await p.goto(base); await ready(p);
+  const home = await p.$eval('link[rel=canonical]', (e) => e.href); await p.goto(base + '?bantuan=1'); await ready(p);
+  expect('HARGA', home === 'https://berkahcellbatam.com/' && !(await p.$('link[rel=canonical]')), 'Beranda menunjuk ke alamat utama');
+  // Dari beranda sampai halaman tipe
+  await p.goto(base); await ready(p); await p.click('.ftr a[href="/harga"]'); await p.waitForSelector('.merek');
+  const d = await p.evaluate(() => ({ h1: document.querySelector('h1').textContent, m: document.querySelector('.dev .m').textContent, n: document.querySelectorAll('.lain .li').length, chips: document.querySelectorAll('.merek a').length, bad: [...document.querySelectorAll('.merek a')].filter((a) => !document.getElementById(a.getAttribute('href').slice(1))).length, wide: document.documentElement.scrollWidth > innerWidth }));
+  await shot(p, 'harga-daftar-390');
+  expect('HARGA', d.h1 === 'Harga Service HP di Batam per Tipe' && d.m === '110 tipe tercatat' && d.n === 110 && d.chips === 10 && !d.bad && !d.wide, '/harga dari footer beranda: 110 tipe, 10 merek, semua tautan merek berfungsi', d);
+  await p.fill('#q', 'iphone 11'); await p.click('.svc-go'); await p.waitForSelector('.list .li');
+  expect('HARGA', new URL(p.url()).search === '?q=iphone+11', 'Kolom cari di /harga membuka hasil pencarian di beranda');
+  await p.goto(base + 'harga'); await p.click('.li:has-text("iPhone 11 Pro Max")'); await p.waitForSelector('.svc');
+  expect('HARGA', new URL(p.url()).pathname === '/harga/iphone-11-pro-max' && (await p.textContent('h1')).includes('iPhone 11 Pro Max'), 'Klik satu tipe membuka halamannya');
+  await p.context().close();
+  // katalog.js gagal diunduh: halaman utama tetap memberi jalan ke WhatsApp
+  const g = await newPage(); await g.route('**/katalog.js*', (x) => x.abort()); await g.goto(base); await sleep(150);
+  expect('HARGA', /belum berhasil dimuat/.test(await g.textContent('#main')) && await g.locator('.ftr a[href^="https://wa.me/"]').isVisible() && !g.__errors.length, 'Bila katalog.js gagal diunduh, beranda menjelaskan dan WhatsApp tetap ada', g.__errors);
+  await g.context().close();
+}
+async function testPriceWorker() {
+  const minta = async (w, path, host = 'berkahcellbatam.com', opt) => { const r = await w(new Request('https://' + host + path, opt)); return { s: r.status, h: r.headers, t: await r.text() }; };
+  const w = await buatWorker(sheetUji);
+  // Semua tipe di data punya halaman yang benar dan masuk sitemap
+  const peta = await minta(w, '/sitemap-harga.xml'); const alamat = [...peta.t.matchAll(/<loc>https:\/\/berkahcellbatam\.com([^<]+)<\/loc>/g)].map((x) => x[1]);
+  const rusak = []; const judul = new Set();
+  for (const a of alamat) {
+    const r = await minta(w, a); const t = (r.t.match(/<title>(.*?)<\/title>/) || [])[1]; const ld = JSON.parse(r.t.match(/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    if (r.s !== 200 || judul.has(t) || !r.t.includes(`<link rel="canonical" href="https://berkahcellbatam.com${a}">`) || /undefined|NaN|\[object|null/.test(BUKA(r.t)) || !ld['@graph'].length) rusak.push(a);
+    judul.add(t);
+  }
+  expect('HARGA', alamat.length === 111 && new Set(alamat).size === 111 && !rusak.length && /xml/.test(peta.h.get('content-type')), 'Sitemap memuat /harga dan 110 tipe; semuanya terbuka dengan judul yang unik', { n: alamat.length, rusak });
+  const robots = fs.readFileSync(path.join(__dirname, '..', 'site-live', 'robots.txt'), 'utf8');
+  expect('HARGA', robots.includes('Sitemap: https://berkahcellbatam.com/sitemap-harga.xml'), 'robots.txt menunjuk ke sitemap harga');
+  // Penulisan lain dialihkan ke satu alamat resmi
+  const alih = [];
+  for (const [dari, ke] of [['/harga/', '/harga'], ['/harga/iphone-11/', '/harga/iphone-11'], ['/harga/iPhone-11', '/harga/iphone-11'], ['/harga/iphone11', '/harga/iphone-11'], ['/harga/iphone%2011', '/harga/iphone-11'], ['/harga/xiaomi-redmi-note-9', '/harga/redmi-note-9'], ['/harga/iphone-11/?utm_source=wa', '/harga/iphone-11?utm_source=wa']]) {
+    const r = await minta(w, dari); if (r.s !== 301 || r.h.get('location') !== 'https://berkahcellbatam.com' + ke) alih.push([dari, r.s, r.h.get('location')]);
+  }
+  const www = await minta(w, '/harga/iphone-11', 'www.berkahcellbatam.com');
+  expect('HARGA', !alih.length && www.s === 301 && www.h.get('location') === 'https://berkahcellbatam.com/harga/iphone-11', 'Huruf besar, tanpa spasi, garis miring, nama Xiaomi, dan www dialihkan ke satu alamat', { alih, www: www.h.get('location') });
+  const kosong = await Promise.all(['/harga/iphone-99', '/harga/%E0%A4%A', '/harga/---', '/harga/iphone-11/lcd', '/harga/<script>'].map((x) => minta(w, x)));
+  expect('HARGA', kosong.every((x) => x.s === 404 && x.t.includes('tidak ditemukan')), 'Tipe yang tidak ada dan alamat rusak membalas 404', kosong.map((x) => x.s));
+  const utama = await minta(w, '/harga/iphone-11'); const pratinjau = await minta(w, '/harga/iphone-11', 'x.workers.dev');
+  expect('HARGA', !utama.h.has('x-robots-tag') && pratinjau.h.get('x-robots-tag') === 'noindex' && ['x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy', 'strict-transport-security'].every((k) => utama.h.has(k)) && /script-src 'none'/.test(utama.t),
+    'Header keamanan lengkap; alamat pratinjau tidak ikut masuk Google');
+  const hdrs = fs.readFileSync(path.join(__dirname, '..', 'site-live', '_headers'), 'utf8').split('\n').filter((x) => /^\s+\S+:/.test(x)).map((x) => x.trim().split(/:\s*(.*)/));
+  expect('HARGA', hdrs.length === 5 && hdrs.every(([k, val]) => utama.h.get(k) === val), 'Header keamanan sama dengan halaman lain (_headers)', hdrs);
+  const kepala = await minta(w, '/harga/iphone-11', undefined, { method: 'HEAD' }); const kirim = await minta(w, '/harga', undefined, { method: 'POST' });
+  expect('HARGA', kepala.s === 200 && kepala.t === '' && kirim.s === 405, 'HEAD tanpa isi; selain GET ditolak');
+  // Data aneh dari Sheet tidak pernah menjadi HTML
+  const jahat = HEADER + ['"iphone","<img src=x onerror=alert(1)>","Ganti <b>LCD</b>","\'\"\"IPS","Rp0","</script><script>1","\"\" onclick=1"', '"vivo","Y1","Ganti LCD","","Rp 1.500.000","","Tidak Ada"', '"vivo","Y1+","Ganti LCD","","Rp 1.500.000","",""', '"vivo","Y1 Plus","Ganti LCD","","Rp 1.600.000","",""'].join('\n');
+  const wj = await buatWorker(async (u) => new Response(u.includes(COUNT_GID) ? COUNT_HEAD : jahat));
+  const pj = await minta(wj, '/sitemap-harga.xml'); const aj = [...pj.t.matchAll(/<loc>https:\/\/berkahcellbatam\.com([^<]+)<\/loc>/g)].map((x) => x[1]);
+  const isi = await Promise.all(aj.map((a) => minta(wj, a)));
+  expect('HARGA', aj.length === 5 && new Set(aj).size === 5 && isi.every((x) => x.s === 200 && !/<img src=x|<b>LCD|<script>1|" onclick=1/.test(x.t)) && isi.some((x) => x.t.includes('Tanyakan harga')), 'Teks aneh dari Sheet tampil sebagai teks; harga kosong menjadi "Tanyakan harga"; alamat kembar tetap terpisah', aj);
+  // Google gagal
+  for (const [nama, sheet] of [['jaringan putus', async () => { throw new Error('x'); }], ['Google menolak', async () => new Response('x', { status: 429 })], ['halaman login', async () => new Response(LOGIN_HTML)], ['tabel kosong', async () => new Response(HEADER)]]) {
+    const r = await minta(await buatWorker(sheet), '/harga/iphone-11');
+    expect('HARGA', r.s === 503 && r.h.get('retry-after') === '300' && /no-store/.test(r.h.get('cache-control')) && r.t.includes('https://wa.me/6289625050525') && r.t.includes('noindex'), `Sheet gagal (${nama}): 503 "coba lagi nanti" dengan tombol WhatsApp, bukan halaman kosong`, r.s);
+  }
+  const tanpa = await minta(await buatWorker(async (u) => { if (u.includes(COUNT_GID)) throw new Error('x'); return new Response(CSV); }), '/harga/iphone-11');
+  expect('HARGA', tanpa.s === 200 && tanpa.t.includes('Rp 300.000') && !tanpa.t.includes('HP sudah'), 'Tab jumlah gagal: harga tetap tampil tanpa angka');
+  // Salinan: dipakai ulang 5 menit, diperbarui sesudahnya, dan jadi cadangan 24 jam saat Google gagal
+  const simpan = new Map(); const asli = globalThis.caches; const sekarang = Date.now; let jam = sekarang(); let ambil = 0; let mode = 'ok';
+  Object.defineProperty(globalThis, 'caches', { configurable: true, writable: true, value: { default: { 
+    // Seperti Cloudflare: salinan hilang sendiri setelah max-age
+    match: async (k) => { const e = simpan.get(k); return e && jam < e.habis ? e.x.clone() : undefined; },
+    put: async (k, x) => { simpan.set(k, { x, habis: jam + 1000 * Number(x.headers.get('cache-control').match(/max-age=(\d+)/)[1]) }); } } } });
+  Date.now = () => jam;
+  try {
+    const sheet = async (u) => { ambil++; if (mode === 'mati') throw new Error('x'); return new Response(u.includes(COUNT_GID) ? COUNT_UJI : mode === 'baru' ? CSV.replace(/Rp\s?300\.?000/g, 'Rp310.000') : CSV); };
+    const lcd = async () => { const r = await minta(await buatWorker(sheet), '/harga/iphone-11'); return r.s + ' ' + (r.t.match(/Ganti LCD iPhone 11 Rp [\d.]+/) || [])[0]; }; // Worker baru setiap kali: hanya salinan yang dipakai bersama
+    const hasil = [await lcd(), await lcd()]; const n1 = ambil; mode = 'baru'; hasil.push(await lcd()); jam += 6 * 60 * 1000; hasil.push(await lcd()); mode = 'mati'; jam += 60 * 60 * 1000; hasil.push(await lcd());
+    // Worker yang tetap hidup dan mulai dari salinan berumur 4 menit tidak boleh menahan harga lama lebih dari 5 menit
+    mode = 'ok'; jam += 60 * 60 * 1000; await lcd(); mode = 'baru'; jam += 4 * 60 * 1000; const tetap = await buatWorker(sheet);
+    const tampil = async () => ((await minta(tetap, '/harga/iphone-11')).t.match(/Ganti LCD iPhone 11 (Rp [\d.]+)/) || [])[1];
+    const umur = [await tampil()]; jam += 70 * 1000; umur.push(await tampil());
+    // Halaman jadi dipakai ulang tanpa mengubah jawaban yang dilihat pengunjung
+    const x1 = await minta(tetap, '/harga/iphone-11'); const n2 = ambil; const x2 = await minta(await buatWorker(sheet), '/harga/iphone-11');
+    expect('HARGA', x1.t === x2.t && x1.s === x2.s && ambil === n2 && JSON.stringify([...x1.h]) === JSON.stringify([...x2.h]) && [...simpan.keys()].some((k) => k.includes('/__halaman/')), 'Halaman yang sudah jadi disimpan dan dijawab ulang sama persis tanpa membaca Sheet', [[...x1.h], [...x2.h]]);
+    expect('HARGA', umur.join() === 'Rp 300.000,Rp 310.000', 'Worker yang terus hidup juga tidak menahan harga lama lebih dari 5 menit', umur);
+    expect('HARGA', n1 === 2 && hasil.map((x) => x.replace('Ganti LCD iPhone 11 ', '')).join() === '200 Rp 300.000,200 Rp 300.000,200 Rp 300.000,200 Rp 310.000,200 Rp 310.000', 'Harga baru di Sheet tampil paling lama 5 menit kemudian; saat Google gagal, harga terakhir tetap tampil', { n1, hasil });
+  } finally { Date.now = sekarang; Object.defineProperty(globalThis, 'caches', { configurable: true, writable: true, value: asli }); }
+  const kode = ['harga.mjs', 'index.mjs'].map((f) => fs.readFileSync(path.join(__dirname, '..', 'worker', f), 'utf8')).join();
+  expect('HARGA', !/harga_modal|1XliPDpr5B6P03NsWQmt|1EOepUJSJ6TG6OnsozPByO4xYp1z/i.test(kode + utama.t) && !/docs\.google\.com/.test(utama.t), 'Worker tidak menyentuh file utama atau Cash_In, dan halaman tidak memuat alamat Sheet');
 }
 
 run().catch((e) => { console.error(e); process.exitCode = 2; });

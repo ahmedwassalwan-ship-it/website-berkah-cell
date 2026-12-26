@@ -1,4 +1,18 @@
 {
+  "A01": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
+      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
+      "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
+      "✓ Daftar tipe iPhone berisi 18 tipe",
+      "✓ Daftar tipe Vivo berisi 15 tipe",
+      "✓ Daftar tipe Xiaomi berisi 4 tipe",
+      "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
+      "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
+      "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
+    ]
+  },
   "A03": {
     "status": "LULUS",
     "notes": [
@@ -15,20 +29,6 @@
       "✓ Garansi \"Tidak Ada\" → \"Tanpa garansi\"",
       "✓ Kualitas \"Jasa\" tampil sebagai label \"Jasa service\", bukan harga atau gratis",
       "✓ Kualitas \"Tidak Ada\" tidak tampil sebagai label kualitas"
-    ]
-  },
-  "A01": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Grid merek dan jumlah tipe sesuai data (Xiomi → Xiaomi, Redmi & Poco terpisah)",
-      "✓ Total 110 tipe tercatat setelah penyeragaman huruf model dan penggabungan Xiaomi Redmi Note 9",
-      "✓ Tombol × tersembunyi saat pencarian kosong; grid tanpa bullet",
-      "✓ Daftar tipe iPhone berisi 18 tipe",
-      "✓ Daftar tipe Vivo berisi 15 tipe",
-      "✓ Daftar tipe Xiaomi berisi 4 tipe",
-      "✓ Daftar tipe iPhone berurutan: … 8 Plus, X, XR, XS, XS Max, 11 …",
-      "✓ Hasil pencarian \"iphone\" memakai urutan yang sama",
-      "✓ Model dari merek \"xiomi\" tampil di bawah Xiaomi"
     ]
   },
   "A02": {
@@ -66,7 +66,7 @@
       "✓ Saringan di halaman merek juga menerima \"vivoy91\"",
       "✓ Saringan di halaman iPhone menerima nama layanan \"bypass\"",
       "✓ Saringan di halaman Samsung menerima \"galaxy a10\"",
-      "✓ Hasil pencarian muncul dalam 15 ms (target < 300 ms, emulasi desktop)"
+      "✓ Hasil pencarian muncul dalam 20 ms (target < 300 ms, emulasi desktop)"
     ]
   },
   "KEAMANAN": {
@@ -127,13 +127,13 @@
       "✓ beranda 360px: tanpa gulir ke samping",
       "✓ detail 360px: tanpa gulir ke samping",
       "✓ detail 360px: tombol bawah tidak menutupi konten terakhir",
-      "✓ tipe 360px: tanpa gulir ke samping",
       "✓ Emulasi Pixel 7 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
+      "✓ tipe 360px: tanpa gulir ke samping",
       "✓ beranda 390px: tanpa gulir ke samping",
-      "✓ detail 390px: tanpa gulir ke samping",
-      "✓ detail 390px: tombol bawah tidak menutupi konten terakhir",
       "✓ Emulasi iPhone 13 (Chromium, sentuh): alur ketuk merek → tipe → harga → Back berjalan",
+      "✓ detail 390px: tanpa gulir ke samping",
       "✓ Catatan: emulasi Chromium (ukuran, sentuh, user agent). Bukan Android/iPhone sungguhan; Safari/WebKit belum diuji.",
+      "✓ detail 390px: tombol bawah tidak menutupi konten terakhir",
       "✓ tipe 390px: tanpa gulir ke samping",
       "✓ beranda 768px: tanpa gulir ke samping",
       "✓ detail 768px: tanpa gulir ke samping",
@@ -183,6 +183,14 @@
       "✓ Satu kali Back lagi keluar; huruf yang diketik tidak menambah riwayat"
     ]
   },
+  "A16": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Nama model panjang terbaca utuh di detail (360 px)",
+      "✓ Header kecil muncul saat menggulir dan nama panjang tetap utuh",
+      "✓ Elemen yang mendapat fokus tidak tertutup header kecil maupun tombol bawah"
+    ]
+  },
   "A15": {
     "status": "BELUM DIUJI",
     "notes": [
@@ -194,14 +202,6 @@
       "✓ Forward kembali ke daftar tipe Vivo",
       "✓ Link ke tipe yang tidak ada → pesan \"belum tercantum\" + \"Semua merek\"",
       "• Membuka link dari aplikasi WhatsApp sungguhan belum diuji (hanya emulasi lewat about:blank)."
-    ]
-  },
-  "A16": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Nama model panjang terbaca utuh di detail (360 px)",
-      "✓ Header kecil muncul saat menggulir dan nama panjang tetap utuh",
-      "✓ Elemen yang mendapat fokus tidak tertutup header kecil maupun tombol bawah"
     ]
   },
   "A17": {
@@ -240,6 +240,17 @@
       "✓ Respons asli file publik diperiksa terpisah: ekspor 6 Okt 2026 hanya 7 kolom pelanggan; file utama berakses Dibatasi (dicek lewat Google Drive)."
     ]
   },
+  "A20": {
+    "status": "LULUS",
+    "notes": [
+      "✓ Empat pilihan kebutuhan sesuai PRD",
+      "✓ \"Lewati\" langsung ke WhatsApp tanpa memilih",
+      "✓ Setiap pilihan menghasilkan pesan berkonteks; \"Belum tahu\" tanpa teks tambahan tetap bisa dikirim",
+      "✓ Tidak ada isian wajib",
+      "✓ Keterangan tambahan masuk ke pesan",
+      "✓ Layanan terpilih: tombol utama langsung ke WhatsApp tanpa panel"
+    ]
+  },
   "A22": {
     "status": "LULUS",
     "notes": [
@@ -254,17 +265,6 @@
       "✓ Clipboard ditolak: tautan tampil di kotak terpilih untuk disalin manual",
       "✓ Tautan ke tipe yang tidak ada lagi menampilkan pesan \"belum tercantum\"",
       "✓ Tanpa error JS"
-    ]
-  },
-  "A20": {
-    "status": "LULUS",
-    "notes": [
-      "✓ Empat pilihan kebutuhan sesuai PRD",
-      "✓ \"Lewati\" langsung ke WhatsApp tanpa memilih",
-      "✓ Setiap pilihan menghasilkan pesan berkonteks; \"Belum tahu\" tanpa teks tambahan tetap bisa dikirim",
-      "✓ Tidak ada isian wajib",
-      "✓ Keterangan tambahan masuk ke pesan",
-      "✓ Layanan terpilih: tombol utama langsung ke WhatsApp tanpa panel"
     ]
   },
   "PANEL": {
@@ -387,7 +387,7 @@
       "✓ /bypass-icloud-iphone-batam: \"Bypass iCloud iPhone di Batam\", canonical, JSON-LD Service, tombol harga, WhatsApp dan Maps; tanpa angka harga di HTML; tanpa gulir ke samping",
       "✓ /bypass-icloud-iphone-batam: \"Lihat harga semua tipe\" menampilkan 2 tipe",
       "✓ Kolom \"Ketik tipe HP\" di halaman layanan membuka hasil pencarian di beranda",
-      "✓ Footer beranda menautkan 4 halaman layanan, dan sitemap memuat keempatnya",
+      "✓ Footer beranda menautkan 4 halaman layanan dan daftar harga per tipe; sitemap memuat keempat halaman layanan",
       "✓ Dinilai di server uji dan emulasi Chromium; pengindeksan Google dicek pemilik lewat Search Console setelah rilis."
     ]
   },
@@ -460,6 +460,38 @@
       "✓ iPhone 11 menampilkan harga LCD dan jumlah layanan",
       "✓ Tautan lama Xiaomi \"Redmi Note 9\" membuka Redmi Note 9 dengan layanan dari kedua merek",
       "✓ Redmi Note 9 tidak lagi muncul di bawah Xiaomi"
+    ]
+  },
+  "HARGA": {
+    "status": "LULUS",
+    "notes": [
+      "✓ /harga/iphone-11: judul, canonical, data terstruktur dengan harga; tanpa galat dan tanpa gulir ke samping",
+      "✓ Jumlah service tampil di halaman dan di keterangan untuk Google (maks. 160 huruf); jumlah di bawah 3 tidak tampil",
+      "✓ Tombol WhatsApp satu baris di layar 390",
+      "✓ 6 tipe: kualitas, harga, estimasi, dan garansi sama persis dengan halaman detail, dan detail menunjuk ke /harga/<tipe>",
+      "✓ Pesan WhatsApp dari halaman harga sama dengan website",
+      "✓ Beranda menunjuk ke alamat utama",
+      "✓ /harga dari footer beranda: 110 tipe, 10 merek, semua tautan merek berfungsi",
+      "✓ Kolom cari di /harga membuka hasil pencarian di beranda",
+      "✓ Klik satu tipe membuka halamannya",
+      "✓ Bila katalog.js gagal diunduh, beranda menjelaskan dan WhatsApp tetap ada",
+      "✓ Sitemap memuat /harga dan 110 tipe; semuanya terbuka dengan judul yang unik",
+      "✓ robots.txt menunjuk ke sitemap harga",
+      "✓ Huruf besar, tanpa spasi, garis miring, nama Xiaomi, dan www dialihkan ke satu alamat",
+      "✓ Tipe yang tidak ada dan alamat rusak membalas 404",
+      "✓ Header keamanan lengkap; alamat pratinjau tidak ikut masuk Google",
+      "✓ Header keamanan sama dengan halaman lain (_headers)",
+      "✓ HEAD tanpa isi; selain GET ditolak",
+      "✓ Teks aneh dari Sheet tampil sebagai teks; harga kosong menjadi \"Tanyakan harga\"; alamat kembar tetap terpisah",
+      "✓ Sheet gagal (jaringan putus): 503 \"coba lagi nanti\" dengan tombol WhatsApp, bukan halaman kosong",
+      "✓ Sheet gagal (Google menolak): 503 \"coba lagi nanti\" dengan tombol WhatsApp, bukan halaman kosong",
+      "✓ Sheet gagal (halaman login): 503 \"coba lagi nanti\" dengan tombol WhatsApp, bukan halaman kosong",
+      "✓ Sheet gagal (tabel kosong): 503 \"coba lagi nanti\" dengan tombol WhatsApp, bukan halaman kosong",
+      "✓ Tab jumlah gagal: harga tetap tampil tanpa angka",
+      "✓ Halaman yang sudah jadi disimpan dan dijawab ulang sama persis tanpa membaca Sheet",
+      "✓ Worker yang terus hidup juga tidak menahan harga lama lebih dari 5 menit",
+      "✓ Harga baru di Sheet tampil paling lama 5 menit kemudian; saat Google gagal, harga terakhir tetap tampil",
+      "✓ Worker tidak menyentuh file utama atau Cash_In, dan halaman tidak memuat alamat Sheet"
     ]
   },
   "STABIL": {

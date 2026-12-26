@@ -31,7 +31,7 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.4, mockup revisi `bf9b25c` (`design/moc
 
 ## Versi 3.2: informasi toko (F19)
 
-- **Sumber data:** `CONFIG.STORE` di `app.js` (alamat, jam, tautan Maps) dari pemilik pada 6 Okt 2026.
+- **Sumber data:** `CONFIG.STORE` di `katalog.js` (alamat, jam, tautan Maps) dari pemilik pada 6 Okt 2026.
   - Nilai yang sama ditulis statis di footer dan JSON-LD `index.html`, supaya terbaca tanpa JavaScript dan oleh mesin pencari.
   - **Jika data toko berubah, ubah ketiganya.** Uji A24 memeriksa ketiganya sama.
 - **Tampil di:**
@@ -210,6 +210,23 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.4, mockup revisi `bf9b25c` (`design/moc
   ditambah, ubah juga `deviceKey` dan rumus tab `Jumlah_Service`.
 - `OWNER_FIX`: delapan koreksi pemilik untuk nilai keliru di Sheet. Tiap koreksi hanya berlaku selama Sheet masih berisi nilai
   lama; setelah semuanya diperbaiki di Sheet, daftar ini boleh dihapus.
+
+## Halaman harga per tipe (Versi 4.0, F24)
+
+- **Alamat:** `/harga`, `/harga/<tipe>`, dan `/sitemap-harga.xml` dibuat oleh Worker (`worker/harga.mjs`). Halaman lain tetap berkas
+  statis; `run_worker_first` di `wrangler.jsonc` hanya memuat tiga alamat itu, jadi gangguan di Worker tidak menyentuh beranda.
+- **Satu sumber aturan:** `site-live/katalog.js` memuat alamat Sheet, data toko, dan aturan harga (penggabungan tipe, koreksi pemilik, garansi,
+  jumlah service, pesan WhatsApp). Dipakai oleh `app.js` di browser dan oleh Worker. Ubah aturan harga hanya di sana.
+- **Kesegaran:** Sheet dibaca paling sering 5 menit sekali. Harga baru tampil dalam sekitar 5 menit (beranda tetap langsung). Bila Google gagal,
+  salinan terakhir dipakai sampai 24 jam; tanpa salinan, halaman membalas 503 dengan tombol WhatsApp supaya Google tidak menghapusnya.
+- **Alamat resmi:** huruf besar, tanpa spasi, nama Xiaomi Redmi/Poco, dan `www` dialihkan (301). Halaman detail `/?merek=…&tipe=…` memberi
+  `canonical` ke `/harga/<tipe>`, supaya Google tidak menganggapnya halaman kembar.
+- **Pratinjau** di luar berkahcellbatam.com diberi `X-Robots-Tag: noindex`.
+- **Batas paket gratis Cloudflare:** 100.000 permintaan Worker per hari dan 10 ms prosesor per permintaan. Hitungan pertama setelah Worker
+  menyala sekitar 10 ms (diukur di Node), kunjungan berikutnya jauh di bawahnya karena halaman jadi disimpan. Cloudflare memberi kelonggaran
+  bila hanya sesekali lewat. Setelah rilis, cek Workers & Pages → website-berkah-cell → Metrics: bila ada "Exceeded CPU limit", perlu paket berbayar
+  atau halaman yang lebih ringan. Berkas statis tidak kena batas ini.
+- **Menguji di mesin Cloudflare lokal:** `npx wrangler dev`, lalu buka `/harga/iphone-11`.
 
 ## Data
 

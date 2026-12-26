@@ -3,10 +3,11 @@
 Website daftar harga servis HP BERKAH CELL.
 
 - `site-live/` — kode website:
-  - `index.html`, `styles.css`, `app.js`, `assets/` (termasuk font Plus Jakarta Sans dengan lisensi OFL)
+  - `index.html`, `styles.css`, `app.js`, `katalog.js` (data dan aturan harga, dipakai juga oleh `worker/`), `assets/` (termasuk font Plus Jakarta Sans dengan lisensi OFL)
   - `404.html` untuk alamat yang tidak ada
   - `robots.txt` dan `sitemap.xml`
   - `_headers` untuk header keamanan
+- `worker/` — halaman harga per tipe (`/harga/<tipe>`), dibuat dari Sheet harga publik saat dibuka.
 - `PRD.md` — dokumen kebutuhan produk.
 - `wrangler.jsonc` — konfigurasi deploy Cloudflare Workers.
 - `docs/RENCANA-TEKNIS.md` — rencana teknis preview v3 (navigasi, data, keamanan).
@@ -28,7 +29,7 @@ Website daftar harga servis HP BERKAH CELL.
 
 Repo ini tersambung ke Cloudflare Workers (`website-berkah-cell`). Setiap push ke
 branch `main` otomatis dibangun dan dipublikasikan. Hanya isi folder `site-live/`
-yang dipublikasikan.
+dan Worker di `worker/` yang dipublikasikan.
 
 ### Alamat website
 

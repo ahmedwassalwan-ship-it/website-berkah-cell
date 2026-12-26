@@ -3,6 +3,8 @@
 {
   "name": "website-berkah-cell",
   "compatibility_date": "2025-09-01",
+  // Halaman harga per tipe HP (/harga/<tipe>), dibuat langsung dari Sheet harga publik.
+  "main": "worker/index.mjs",
   // Alamat cadangan *.workers.dev dan link pratinjau per versi.
   // workers.dev diblokir sebagian ISP di Indonesia, jadi alamat resmi memakai domain sendiri.
   "workers_dev": true,
@@ -17,9 +19,12 @@
     // Hanya folder ini yang dipublikasikan; PRD.md dan file lain tidak ikut.
     "directory": "./site-live",
     // Alamat yang tidak ada → site-live/404.html (status 404) dengan tombol kembali ke beranda.
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    // Hanya alamat ini yang dibuat oleh Worker; semua halaman lain tetap berkas statis.
+    "run_worker_first": ["/harga", "/harga/*", "/sitemap-harga.xml"]
   },
   // Wajib untuk `wrangler preview` (build branch non-main). Boleh kosong karena
-  // Worker ini tidak punya binding; aset tetap diambil dari "assets" di atas.
+  // binding ASSETS dan aset tetap diambil dari "assets" di atas.
   "previews": {}
 }

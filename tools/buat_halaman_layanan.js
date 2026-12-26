@@ -4,13 +4,13 @@
  *
  * Isi hanya fakta yang sudah diputuskan pemilik: nama layanan, cara cek harga per tipe di website,
  * tiga ketentuan (PRD v0.4), alamat, jam buka, Maps, dan WhatsApp. Harga tidak ditulis di HTML
- * supaya tidak basi saat Sheet berubah; tombol "Lihat harga" membuka pencarian layanan di beranda.
- * Data toko harus sama dengan CONFIG.STORE di app.js dan JSON-LD di index.html.
+ * supaya tidak basi saat Sheet berubah (halaman harga per tipe dibuat worker/harga.mjs); tombol "Lihat harga" membuka pencarian layanan di beranda.
+ * Data toko harus sama dengan CONFIG.STORE di katalog.js dan JSON-LD di index.html.
  */
 const fs = require('fs');
 const path = require('path');
 
-const VER = '3.9.0';
+const VER = '4.0.0';
 const SITE = 'https://berkahcellbatam.com';
 const WA = '6289625050525';
 const MAPS = 'https://maps.app.goo.gl/9f942hFJcCKjUKnj9';
@@ -30,7 +30,7 @@ const PAGES = [
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const waHref = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
-const svcLinks = (cur) => PAGES.map((p) => `<a href="/${p.slug}"${p.slug === cur ? ' aria-current="page"' : ''}>${esc(p.name)}</a>`).join('\n        ');
+const svcLinks = (cur) => [...PAGES, { slug: 'harga', name: 'Harga per tipe HP' }].map((p) => `<a href="/${p.slug}"${p.slug === cur ? ' aria-current="page"' : ''}>${esc(p.name)}</a>`).join('\n        ');
 
 function page(p) {
   const url = `${SITE}/${p.slug}`;
@@ -81,7 +81,7 @@ ${JSON.stringify(ld, null, 2)}
       <article class="legal-doc">
         <p class="svc-eb">Layanan BERKAH CELL</p>
         <h1>${esc(p.h1)}</h1>
-        <p>Harga ${esc(p.what)} di BERKAH CELL tercantum per tipe HP di daftar harga website ini, lengkap dengan estimasi dan garansi masing-masing. Ketik tipe HP kamu untuk melihat harganya.</p>
+        <p>Harga ${esc(p.what)} di BERKAH CELL tercantum per tipe HP di daftar harga website ini, lengkap dengan estimasi dan garansi masing-masing. Ketik tipe HP kamu untuk melihat harganya, atau buka <a href="/harga">daftar harga per tipe HP</a>.</p>
         <form class="searchbox svc-search" action="/" method="get" role="search">
           <label for="q" class="vh">Cari tipe HP</label>
           <input type="search" id="q" name="q" placeholder="Ketik tipe HP, mis. iPhone 11" autocomplete="off" enterkeyhint="search">
