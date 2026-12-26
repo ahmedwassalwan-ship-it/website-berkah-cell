@@ -173,7 +173,9 @@ Tanggal: 6 Oktober 2026 · Acuan: PRD v0.5 · Kode: `site-live/` di branch `clau
   `www` masih membalas 200, belum dialihkan ke domain utama.
 - **Versi 4.0, 26 Des 2026 (pratinjau, belum dirilis):** halaman harga per tipe. Uji HARGA lulus: 110 tipe di data uji dan sitemap terbuka dengan
   judul unik; kualitas, harga, estimasi, dan garansi sama persis dengan halaman detail; penulisan lain dialihkan; tipe yang tidak ada 404; data aneh
-  tetap jadi teks; Google gagal memakai salinan terakhir atau 503. Dijalankan juga di `wrangler dev` dengan Sheet asli (235 tipe). Belum diuji: HP
+  tetap jadi teks; Google gagal memakai salinan terakhir atau 503. Di pratinjau Cloudflare asli: 236 halaman membalas
+  200 dengan judul unik (waktu tengah 0,09 detik, tanpa galat batas prosesor); 329 baris Sheet cocok semua lewat hitungan terpisah; 56 jumlah
+  service (517 HP) tampil semua. Belum diuji: HP
   sungguhan, dan pengindeksan Google (setelah rilis).
 - **Versi 3.9, 26 Des 2026:** buku lama `Cash_In` ikut dihitung. Hasil rumus 56 baris, sama persis dengan hitungan terpisah;
   iPhone 11 ganti LCD 34 → 51. Uji otomatis semua lulus (A15 tetap BELUM DIUJI).
